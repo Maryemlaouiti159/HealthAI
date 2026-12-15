@@ -1,0 +1,669 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthAI | My History</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="{{ url_for('user_dashboard') }}" class="sidebar-logo">
+            <span class="sidebar-logo-icon">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </span>
+            <span>HealthAI</span>
+        </a>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="{{ url_for('user_dashboard') }}">
+                <i class="fa-solid fa-house"></i>
+                <span>Overview</span>
+            </a>
+
+            <a href="{{ url_for('user_dashboard') }}#services">
+                <i class="fa-solid fa-stethoscope"></i>
+                <span>Predictions</span>
+            </a>
+
+            <a href="{{ url_for('user_history') }}" class="active">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>My History</span>
+            </a>
+
+            <a href="{{ url_for('user_profile') }}">
+                <i class="fa-regular fa-user"></i>
+                <span>My Profile</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <a href="#" class="logout-link"
+               onclick="openLogoutModal(event)">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <!-- TOPBAR -->
+        <header class="dashboard-topbar">
+
+            <div class="topbar-heading">
+
+                <span class="dashboard-eyebrow">YOUR ACTIVITY</span>
+
+                <h2>My History</h2>
+
+                <p>Keep track of your previous AI predictions.</p>
+
+            </div>
+
+
+            <!-- USER DROPDOWN -->
+            <div class="user-dropdown">
+
+                <button class="user-info"
+                        onclick="toggleUserDropdown(event)">
+
+                    <div class="user-avatar">
+                        {{ session.username[0]|upper }}
+                    </div>
+
+                    <div class="user-details">
+                        <strong>{{ session.username }}</strong>
+                        <small>Patient Account</small>
+                    </div>
+
+                    <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+
+                </button>
+
+
+                <div class="user-dropdown-menu" id="userDropdownMenu">
+
+                    <a href="{{ url_for('user_profile') }}">
+                        <i class="fa-regular fa-user"></i>
+                        My Profile
+                    </a>
+
+                    <a href="{{ url_for('user_history') }}">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        My History
+                    </a>
+
+                    <div class="dropdown-divider"></div>
+
+                    <a href="#" class="dropdown-logout"
+                       onclick="openLogoutModal(event)">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        Logout
+                    </a>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- CONTENT -->
+        <section class="dashboard-content history-page-content">
+
+
+            <!-- WELCOME BANNER -->
+            <div class="history-welcome-banner">
+
+                <div>
+
+                    <span class="history-welcome-label">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        PREDICTION RECORDS
+                    </span>
+
+                    <h1>Your Health Journey</h1>
+
+                    <p>
+                        Review your previous prediction results
+                        and keep track of your activity on HealthAI.
+                    </p>
+
+                </div>
+
+                <div class="history-banner-icon">
+                    <i class="fa-solid fa-file-medical"></i>
+                </div>
+
+            </div>
+
+
+            <!-- STATISTICS -->
+            <div class="history-stats-grid">
+
+                <div class="history-stat-card">
+
+                    <div class="history-stat-icon">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+
+                    <div>
+                        <h3>{{ total_predictions }}</h3>
+                        <p>Total Predictions</p>
+                    </div>
+
+                </div>
+
+
+                <div class="history-stat-card">
+
+                    <div class="history-stat-icon green">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                    </div>
+
+                    <div>
+                        <h3>{{ total_diseases }}</h3>
+                        <p>Diseases Explored</p>
+                    </div>
+
+                </div>
+
+
+                <div class="history-stat-card">
+
+                    <div class="history-stat-icon yellow">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            {% if predictions %}
+                                {{ predictions[0].created_at.strftime('%d/%m/%Y') if predictions[0].created_at else '--' }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </h3>
+
+                        <p>Last Activity</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- PREDICTION TABLE -->
+            <div class="history-table-card">
+
+                <div class="history-table-heading">
+
+                    <div>
+
+                        <span class="dashboard-eyebrow">YOUR RECORDS</span>
+
+                        <h2>Prediction History</h2>
+
+                        <p>All your previously saved predictions.</p>
+
+                    </div>
+
+                    <span class="history-record-count">
+                        {{ total_predictions }} Records
+                    </span>
+
+                </div>
+
+
+                {% if predictions %}
+
+                <div class="history-table-wrapper">
+
+                    <table class="history-table">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Disease</th>
+                                <th>Prediction Result</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for prediction in predictions %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="history-id">
+                                        #{{ prediction.id }}
+                                    </span>
+                                </td>
+
+
+                                <td>
+
+                                    <div class="history-disease">
+
+                                        <span class="history-disease-icon">
+                                            <i class="fa-solid fa-notes-medical"></i>
+                                        </span>
+
+                                        <strong>
+                                            {{ prediction.disease }}
+                                        </strong>
+
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    <button type="button"
+                                            class="history-view-btn"
+                                            onclick="openPredictionModal('{{ prediction.id }}')">
+
+                                        <span class="history-result">
+                                            {{ prediction.short_result }}
+                                        </span>
+
+                                        <i class="fa-solid fa-eye"></i>
+
+                                        View Details
+
+                                    </button>
+
+                                </td>
+
+
+                                <td>
+                                    {{ prediction.created_at.strftime('%d/%m/%Y') if prediction.created_at else '--' }}
+                                </td>
+
+
+                                <td>
+                                    {{ prediction.created_at.strftime('%H:%M') if prediction.created_at else '--' }}
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                {% else %}
+
+                <!-- EMPTY STATE -->
+                <div class="history-empty-state">
+
+                    <div class="history-empty-icon">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+
+                    <h3>No prediction history yet</h3>
+
+                    <p>
+                        Your saved predictions will appear here.
+                        Start by exploring one of our AI prediction tools.
+                    </p>
+
+                    <a href="{{ url_for('user_dashboard') }}#services">
+                        Explore Predictions
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- DISCLAIMER -->
+            <div class="dashboard-disclaimer">
+
+                <i class="fa-solid fa-circle-info"></i>
+
+                <p>
+                    <strong>Important:</strong>
+                    HealthAI predictions are experimental and intended
+                    for educational and informational purposes only.
+                    They are not medical diagnoses or a substitute
+                    for professional medical advice.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- PREDICTION DETAILS MODAL -->
+<div class="prediction-modal-overlay" id="predictionModal">
+
+    <div class="prediction-modal">
+
+        <button class="prediction-modal-close"
+                onclick="closePredictionModal()">
+
+            <i class="fa-solid fa-xmark"></i>
+
+        </button>
+
+
+        <div class="prediction-modal-icon">
+            <i class="fa-solid fa-file-medical"></i>
+        </div>
+
+
+        <h2>Prediction Details</h2>
+
+        <p class="prediction-modal-subtitle" id="modalDisease"></p>
+
+
+        <div id="predictionModalContent"></div>
+
+
+        <button class="prediction-modal-close-btn"
+                onclick="closePredictionModal()">
+
+            Close
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- HIDDEN PREDICTION DATA -->
+<div id="predictionData" hidden>
+
+    {% for prediction in predictions %}
+
+    <div class="prediction-item"
+
+         data-id="{{ prediction.id }}"
+
+         data-disease="{{ prediction.disease }}"
+
+         data-result="{{ prediction.result }}"
+
+         data-date="{{ prediction.created_at.strftime('%d/%m/%Y') if prediction.created_at else '--' }}"
+
+         data-time="{{ prediction.created_at.strftime('%H:%M') if prediction.created_at else '--' }}">
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- LOGOUT MODAL -->
+<div class="logout-modal-overlay" id="logoutModal">
+
+    <div class="logout-modal">
+
+        <div class="logout-modal-icon">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </div>
+
+        <h2>Ready to leave?</h2>
+
+        <p>
+            Are you sure you want to logout from your HealthAI account?
+        </p>
+
+        <div class="logout-modal-actions">
+
+            <button class="logout-cancel-btn"
+                    onclick="closeLogoutModal()">
+
+                Cancel
+
+            </button>
+
+            <a href="{{ url_for('logout') }}"
+               class="logout-confirm-btn">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Yes, Logout
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script>
+
+// OPEN PREDICTION MODAL
+function openPredictionModal(id) {
+
+    const items = document.querySelectorAll(".prediction-item");
+
+    const prediction = Array.from(items).find(
+        item => item.dataset.id === String(id)
+    );
+
+    if (!prediction) return;
+
+    document.getElementById("modalDisease").textContent =
+        prediction.dataset.disease;
+
+    const result = prediction.dataset.result || "";
+
+    const content = document.getElementById("predictionModalContent");
+
+    // Clear previous details
+    content.replaceChildren();
+
+    // Function to safely create a detail row
+    function addDetail(title, value) {
+
+        const container = document.createElement("div");
+        container.className = "prediction-detail";
+
+        const heading = document.createElement("strong");
+        heading.textContent = title;
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent = value;
+
+        container.appendChild(heading);
+        container.appendChild(paragraph);
+
+        content.appendChild(container);
+    }
+
+
+    if (prediction.dataset.disease === "Liver Disease") {
+
+        const parts = result.split(" | ");
+
+        const labels = {
+            "Binary Classification": "Binary Classification",
+            "Disease probability": "Probability of Class 1",
+            "Multiclass Classification": "Disease Level",
+            "Class probabilities": "Class Probabilities",
+            "Segmentation Group": "K-Means Segmentation"
+        };
+
+    parts.forEach(part => {
+
+    const separator = part.indexOf(":");
+
+    if (separator === -1) return;
+
+    const key = part.substring(0, separator).trim();
+
+    const value = part.substring(separator + 1).trim();
+
+    addDetail(labels[key] || key, value);
+
+    // SEGMENTATION EXPLANATION
+   // SEGMENTATION EXPLANATION
+if (key.toLowerCase().includes("segmentation")) {
+
+    const groupNumber = value.match(/[01]/);
+
+    if (groupNumber && groupNumber[0] === "0") {
+
+        addDetail(
+            "Cluster 0 - Higher Liver Markers",
+            "This group generally presents higher liver enzyme (Alkphos, Sgpt, Sgot) and bilirubin levels. In the training dataset, 83% of this cluster had a disease label."
+        );
+
+    } else if (groupNumber && groupNumber[0] === "1") {
+
+        addDetail(
+            "Cluster 1 - Lower Liver Markers",
+            "This group generally presents lower liver enzyme (Alkphos, Sgpt, Sgot) and bilirubin levels. In the training dataset, 25.5% of this cluster had a disease label."
+        );
+
+    }
+
+}
+
+});
+
+    } else {
+
+        addDetail("Prediction Result", result);
+
+    }
+
+
+    // Date and time
+    addDetail("Date", prediction.dataset.date);
+    addDetail("Time", prediction.dataset.time);
+
+
+    document.getElementById("predictionModal").classList.add("show");
+
+}
+
+
+// CLOSE PREDICTION MODAL
+function closePredictionModal() {
+
+    document.getElementById("predictionModal").classList.remove("show");
+
+}
+
+
+// Close prediction modal when clicking outside
+document.getElementById("predictionModal").addEventListener("click", function(event) {
+
+    if (event.target === this) {
+        closePredictionModal();
+    }
+
+});
+
+
+// USER DROPDOWN
+function toggleUserDropdown(event) {
+
+    event.stopPropagation();
+
+    document.querySelector(".user-dropdown").classList.toggle("open");
+
+}
+
+
+document.addEventListener("click", function(event) {
+
+    const dropdown = document.querySelector(".user-dropdown");
+
+    if (dropdown && !dropdown.contains(event.target)) {
+        dropdown.classList.remove("open");
+    }
+
+});
+
+
+// LOGOUT MODAL
+function openLogoutModal(event) {
+
+    event.preventDefault();
+
+    document.getElementById("logoutModal").classList.add("show");
+
+}
+
+
+function closeLogoutModal() {
+
+    document.getElementById("logoutModal").classList.remove("show");
+
+}
+
+
+document.getElementById("logoutModal").addEventListener("click", function(event) {
+
+    if (event.target === this) {
+        closeLogoutModal();
+    }
+
+});
+
+
+// ESCAPE KEY
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape") {
+
+        closeLogoutModal();
+        closePredictionModal();
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

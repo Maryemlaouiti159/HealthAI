@@ -1,0 +1,531 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthAI | Smarter Healthcare</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="home-page">
+
+<!-- NAVBAR -->
+<header class="home-header">
+
+    <a href="/" class="home-logo">
+        <span class="home-logo-icon">
+            <i class="fa-solid fa-heart-pulse"></i>
+        </span>
+        Health<span>AI</span>
+    </a>
+
+    <nav class="home-nav">
+        <a href="#home">Home</a>
+        <a href="#about">About Us</a>
+        <a href="#services">Services</a>
+        <a href="#how-it-works">How It Works</a>
+    </nav>
+
+    <div class="home-auth">
+        <a href="{{ url_for('login') }}" class="home-login">Login</a>
+        <a href="{{ url_for('register') }}" class="home-register">
+            Get Started <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+
+</header>
+
+
+<!-- HERO SECTION -->
+<section class="home-hero" id="home">
+
+    <div class="home-hero-content">
+
+        <span class="hero-badge">
+            <i class="fa-solid fa-sparkles"></i>
+            SMARTER HEALTHCARE WITH AI
+        </span>
+
+        <h1>
+            Your Health,<br>
+            <span>Our Intelligent</span><br>
+            Perspective.
+        </h1>
+
+        <p>
+            Discover a smarter way to understand your health.
+            HealthAI uses Machine Learning technology to provide
+            experimental predictions for five important diseases.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="{{ url_for('register') }}" class="hero-primary-btn">
+                Explore HealthAI
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+            <a href="#about" class="hero-secondary-btn">
+                Learn More
+            </a>
+        </div>
+
+        <div class="hero-trust">
+            <div class="trust-icon">
+                <i class="fa-solid fa-shield-heart"></i>
+            </div>
+
+            <div>
+                <strong>Technology meets healthcare</strong>
+                <small>AI-powered experimental predictions</small>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- HERO VISUAL -->
+    <div class="home-hero-visual">
+
+        <div class="hero-decoration decoration-one"></div>
+        <div class="hero-decoration decoration-two"></div>
+
+        <div class="hero-main-card">
+
+            <div class="hero-card-top">
+                <span class="hero-card-label">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    HealthAI
+                </span>
+
+                <span class="hero-card-dot"></span>
+            </div>
+
+            <div class="hero-heart-icon">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+
+            <h3>Understand Your Health</h3>
+
+            <p>
+                Explore AI-based health predictions through
+                an easy and accessible platform.
+            </p>
+
+            <div class="hero-card-features">
+                <div>
+                    <i class="fa-solid fa-check"></i>
+                    Machine Learning
+                </div>
+
+                <div>
+                    <i class="fa-solid fa-check"></i>
+                    Five Prediction Models
+                </div>
+
+                <div>
+                    <i class="fa-solid fa-check"></i>
+                    Personal Dashboard
+                </div>
+            </div>
+
+        </div>
+
+        <div class="floating-card floating-card-top">
+            <span class="floating-icon lilac-icon">
+                <i class="fa-solid fa-brain"></i>
+            </span>
+            <div>
+                <strong>AI Technology</strong>
+                <small>Smart predictions</small>
+            </div>
+        </div>
+
+        <div class="floating-card floating-card-bottom">
+            <span class="floating-icon green-icon">
+                <i class="fa-solid fa-leaf"></i>
+            </span>
+            <div>
+                <strong>Your Health Matters</strong>
+                <small>Stay informed</small>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- FEATURES STRIP -->
+<section class="home-features">
+
+    <div class="feature-item">
+        <span class="feature-icon blue-feature">
+            <i class="fa-solid fa-brain"></i>
+        </span>
+        <div>
+            <strong>AI Powered</strong>
+            <small>Machine Learning models</small>
+        </div>
+    </div>
+
+    <div class="feature-item">
+        <span class="feature-icon purple-feature">
+            <i class="fa-solid fa-chart-line"></i>
+        </span>
+        <div>
+            <strong>Smart Insights</strong>
+            <small>Experimental predictions</small>
+        </div>
+    </div>
+
+    <div class="feature-item">
+        <span class="feature-icon green-feature">
+            <i class="fa-solid fa-user-shield"></i>
+        </span>
+        <div>
+            <strong>Personal Space</strong>
+            <small>Your own dashboard</small>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- SERVICES -->
+<section class="home-services" id="services">
+
+    <div class="home-section-heading">
+        <span class="section-label">OUR SERVICES</span>
+
+        <h2>Explore Our Health<br>
+            <span>Prediction Models</span>
+        </h2>
+
+        <p>
+            Discover the five health conditions covered by
+            our Machine Learning prediction platform.
+        </p>
+    </div>
+
+
+    <div class="home-service-grid">
+
+        <div class="home-service-card diabetes-card">
+            <div class="service-icon">
+                <i class="fa-solid fa-droplet"></i>
+            </div>
+
+            <span class="service-number">01</span>
+
+            <h3>Diabetes</h3>
+
+            <p>
+                Explore experimental diabetes risk predictions
+                using selected health indicators.
+            </p>
+
+            <span class="service-tag">Metabolic Health</span>
+        </div>
+
+
+        <div class="home-service-card heart-card">
+            <div class="service-icon">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+
+            <span class="service-number">02</span>
+
+            <h3>Heart Disease</h3>
+
+            <p>
+                Explore cardiovascular risk predictions
+                based on selected health parameters.
+            </p>
+
+            <span class="service-tag">Heart Health</span>
+        </div>
+
+
+        <div class="home-service-card cancer-card">
+            <div class="service-icon">
+                <i class="fa-solid fa-ribbon"></i>
+            </div>
+
+            <span class="service-number">03</span>
+
+            <h3>Breast Cancer</h3>
+
+            <p>
+                Discover experimental classification
+                results based on diagnostic features.
+            </p>
+
+            <span class="service-tag">Diagnostic Analysis</span>
+        </div>
+
+
+        <div class="home-service-card kidney-card">
+            <div class="service-icon">
+                <i class="fa-solid fa-kidneys"></i>
+            </div>
+
+            <span class="service-number">04</span>
+
+            <h3>Kidney Disease</h3>
+
+            <p>
+                Explore kidney disease predictions
+                using selected clinical indicators.
+            </p>
+
+            <span class="service-tag">Kidney Health</span>
+        </div>
+
+
+        <div class="home-service-card liver-card">
+            <div class="service-icon">
+                <i class="fa-solid fa-notes-medical"></i>
+            </div>
+
+            <span class="service-number">05</span>
+
+            <h3>Liver Disease</h3>
+
+            <p>
+                Explore experimental liver health predictions
+                based on selected patient data.
+            </p>
+
+            <span class="service-tag">Liver Health</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ABOUT -->
+<section class="home-about" id="about">
+
+    <div class="about-visual">
+
+        <div class="about-main-circle">
+            <i class="fa-solid fa-heart-pulse"></i>
+        </div>
+
+        <div class="about-small-circle circle-blue">
+            <i class="fa-solid fa-brain"></i>
+        </div>
+
+        <div class="about-small-circle circle-yellow">
+            <i class="fa-solid fa-star"></i>
+        </div>
+
+        <div class="about-small-circle circle-green">
+            <i class="fa-solid fa-leaf"></i>
+        </div>
+
+    </div>
+
+
+    <div class="about-content">
+
+        <span class="section-label">ABOUT HEALTHAI</span>
+
+        <h2>
+            Making Health Technology
+            <span>More Accessible.</span>
+        </h2>
+
+        <p>
+            HealthAI is an intelligent healthcare prediction platform
+            developed as a Machine Learning project.
+        </p>
+
+        <p>
+            By combining five Machine Learning models, our platform
+            allows users to explore experimental predictions through
+            a simple and user-friendly interface.
+        </p>
+
+        <div class="about-benefits">
+
+            <div>
+                <i class="fa-solid fa-circle-check"></i>
+                Easy-to-use interface
+            </div>
+
+            <div>
+                <i class="fa-solid fa-circle-check"></i>
+                Five disease prediction models
+            </div>
+
+            <div>
+                <i class="fa-solid fa-circle-check"></i>
+                Personalized user dashboard
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('register') }}" class="about-button">
+            Join HealthAI
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- HOW IT WORKS -->
+<section class="home-how" id="how-it-works">
+
+    <div class="home-section-heading">
+        <span class="section-label">SIMPLE PROCESS</span>
+
+        <h2>How Does It <span>Work?</span></h2>
+
+        <p>
+            Getting started with HealthAI is simple.
+            Follow these three steps.
+        </p>
+    </div>
+
+
+    <div class="how-grid">
+
+        <div class="how-card">
+            <div class="how-icon how-blue">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+
+            <span>STEP 01</span>
+            <h3>Create Your Account</h3>
+
+            <p>
+                Register on HealthAI to access your personal
+                healthcare prediction dashboard.
+            </p>
+        </div>
+
+
+        <div class="how-card">
+            <div class="how-icon how-lilac">
+                <i class="fa-solid fa-list-check"></i>
+            </div>
+
+            <span>STEP 02</span>
+            <h3>Enter Your Information</h3>
+
+            <p>
+                Choose a prediction service and complete
+                the corresponding information form.
+            </p>
+        </div>
+
+
+        <div class="how-card">
+            <div class="how-icon how-green">
+                <i class="fa-solid fa-chart-pie"></i>
+            </div>
+
+            <span>STEP 03</span>
+            <h3>Explore Your Results</h3>
+
+            <p>
+                View your experimental prediction and
+                consult your prediction history.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- CALL TO ACTION -->
+<section class="home-cta">
+
+    <div>
+        <span>YOUR HEALTH JOURNEY STARTS HERE</span>
+
+        <h2>Ready to Explore HealthAI?</h2>
+
+        <p>
+            Create your account and discover our intelligent
+            healthcare prediction platform.
+        </p>
+    </div>
+
+    <a href="{{ url_for('register') }}" class="cta-button">
+        Get Started
+        <i class="fa-solid fa-arrow-right"></i>
+    </a>
+
+</section>
+
+
+<!-- DISCLAIMER -->
+<section class="home-disclaimer">
+    <i class="fa-solid fa-circle-info"></i>
+
+    <p>
+        <strong>Important:</strong> HealthAI is an educational
+        Machine Learning project. Its predictions are experimental
+        and are not medical diagnoses or a substitute for
+        professional medical advice.
+    </p>
+</section>
+
+
+<!-- FOOTER -->
+<footer class="home-footer">
+
+    <div class="footer-main">
+
+        <div class="footer-brand">
+            <a href="/" class="home-logo">
+                <span class="home-logo-icon">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </span>
+                Health<span>AI</span>
+            </a>
+
+            <p>
+                Smarter healthcare exploration through
+                Artificial Intelligence and Machine Learning.
+            </p>
+        </div>
+
+        <div class="footer-links">
+            <h4>Quick Links</h4>
+            <a href="#home">Home</a>
+            <a href="#about">About Us</a>
+            <a href="#services">Our Services</a>
+            <a href="#how-it-works">How It Works</a>
+        </div>
+
+        <div class="footer-links">
+            <h4>Account</h4>
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}">Create Account</a>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2026 HealthAI. All rights reserved.</p>
+        <p>Machine Learning Healthcare Project</p>
+    </div>
+
+</footer>
+
+</body>
+</html>

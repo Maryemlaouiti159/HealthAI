@@ -1,0 +1,540 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthAI | Admin Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="admin-page">
+
+<div class="admin-layout">
+
+ 
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <a href="{{ url_for('admin_dashboard') }}" class="sidebar-logo">
+        <span class="sidebar-logo-icon">
+            <i class="fa-solid fa-heart-pulse"></i>
+        </span>
+        <span>HealthAI</span>
+    </a>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <nav class="sidebar-menu">
+
+        <a href="{{ url_for('admin_dashboard') }}" class="active">
+            <i class="fa-solid fa-house"></i>
+            <span>Overview</span>
+        </a>
+
+        <a href="{{ url_for('admin_users') }}">
+            <i class="fa-solid fa-users"></i>
+            <span>Users</span>
+        </a>
+
+        <a href="{{ url_for('admin_predictions') }}">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Predictions</span>
+        </a>
+
+        <a href="{{ url_for('admin_models') }}">
+            <i class="fa-solid fa-brain"></i>
+            <span>AI Models</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="#" class="logout-link" onclick="openLogoutModal(event)">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </a>
+    </div>
+
+</aside>
+
+
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main" id="overview">
+
+        <!-- TOPBAR -->
+        <header class="admin-topbar">
+
+            <div class="admin-topbar-heading">
+                <span class="admin-eyebrow">PLATFORM MANAGEMENT</span>
+                <h2>Dashboard Overview</h2>
+                <p>Monitor and manage your HealthAI platform.</p>
+            </div>
+
+          
+<div class="admin-topbar-right">
+
+    <div class="admin-platform-label">
+        <i class="fa-solid fa-heart-pulse"></i>
+        HealthAI Platform
+    </div>
+
+    <div class="user-dropdown">
+
+        <button class="user-info" onclick="toggleUserDropdown(event)">
+
+            <div class="user-avatar">
+                {{ session.username[0]|upper }}
+            </div>
+
+            <div class="user-details">
+                <strong>{{ session.username }}</strong>
+                <small>Administrator</small>
+            </div>
+
+            <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+
+        </button>
+
+        <div class="user-dropdown-menu" id="userDropdownMenu">
+
+            
+
+            <a href="{{ url_for('admin_users') }}">
+                <i class="fa-solid fa-users"></i>
+                Manage Users
+            </a>
+
+            <div class="dropdown-divider"></div>
+
+            <a href="#" class="dropdown-logout"
+               onclick="openLogoutModal(event)">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+        </header>
+
+
+        <!-- WELCOME BANNER -->
+        <section class="admin-welcome">
+
+            <div class="admin-welcome-content">
+
+                <span class="admin-welcome-tag">
+                    <i class="fa-solid fa-shield-heart"></i>
+                    ADMINISTRATOR SPACE
+                </span>
+
+                <h1>Hello, {{ session.username }}! 👋</h1>
+
+                <p>
+                    Welcome to your HealthAI control center.
+                    Manage users, monitor prediction activity
+                    and supervise your machine learning models.
+                </p>
+
+                <a href="{{ url_for('admin_users') }}" class="admin-welcome-btn">
+                    Manage Users
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+            <div class="admin-welcome-illustration">
+                <div class="admin-cloud admin-cloud-one"></div>
+                <div class="admin-cloud admin-cloud-two"></div>
+
+                <div class="admin-welcome-icon">
+                    <i class="fa-solid fa-hospital-user"></i>
+                </div>
+
+                <div class="admin-welcome-plus">
+                    <i class="fa-solid fa-plus"></i>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="admin-overview-section">
+
+            <div class="admin-section-heading">
+                <div>
+                    <span class="admin-eyebrow">PLATFORM AT A GLANCE</span>
+                    <h2>Key Statistics</h2>
+                </div>
+            </div>
+
+            <div class="admin-stats-grid">
+
+                <div class="admin-stat">
+                    <div class="admin-stat-top">
+                        <div class="admin-stat-icon purple-bg">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <span class="admin-stat-label">USERS</span>
+                    </div>
+
+                    <h2>{{ total_users }}</h2>
+                    <p>Total registered accounts</p>
+                </div>
+
+
+                <div class="admin-stat">
+                    <div class="admin-stat-top">
+                        <div class="admin-stat-icon pink-bg">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <span class="admin-stat-label">PREDICTIONS</span>
+                    </div>
+
+                    <h2>{{ total_predictions }}</h2>
+                    <p>Total recorded predictions</p>
+                </div>
+
+
+                <div class="admin-stat">
+                    <div class="admin-stat-top">
+                        <div class="admin-stat-icon blue-bg">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <span class="admin-stat-label">AI CATEGORIES</span>
+                    </div>
+
+<h2>{{ total_ai_categories }}</h2>                    <p>Disease prediction categories</p>
+                </div>
+
+
+                <div class="admin-stat">
+                    <div class="admin-stat-top">
+                        <div class="admin-stat-icon green-bg">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <span class="admin-stat-label">ADMINS</span>
+                    </div>
+
+                    <h2>{{ total_admins }}</h2>
+                    <p>Administrator accounts</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CHART AND MODELS -->
+        <section class="admin-content-grid" id="predictions">
+
+            <!-- CHART -->
+            <div class="admin-panel chart-panel">
+
+                <div class="admin-panel-heading">
+                    <div>
+                        <span class="admin-eyebrow">ACTIVITY REPORT</span>
+                        <h3>Prediction Activity</h3>
+                        <p>Recorded predictions over the last 7 days</p>
+                    </div>
+
+                    <span class="admin-panel-icon">
+                        <i class="fa-solid fa-chart-area"></i>
+                    </span>
+                </div>
+
+                <div class="admin-chart-container">
+                    <canvas id="predictionChart"></canvas>
+                </div>
+
+            </div>
+
+
+            <!-- AI MODELS -->
+            <div class="admin-panel models-summary">
+
+                <div class="admin-panel-heading">
+                    <div>
+                        <span class="admin-eyebrow">MACHINE LEARNING</span>
+                        <h3>AI Model Categories</h3>
+                        <p>Five disease prediction projects</p>
+                    </div>
+                </div>
+
+               {% for model in ai_models %}
+<div class="admin-model-item">
+
+    <span class="admin-model-icon {{ model.icon_class }}">
+        <i class="{{ model.icon }}"></i>
+    </span>
+
+    <span>{{ model.name }}</span>
+
+    <span class="model-status">
+        {{ model.status }}
+    </span>
+
+</div>
+{% endfor %}
+
+                <a href="{{ url_for('admin_models') }}" class="admin-models-link">
+                    Manage AI Models
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECENT USERS -->
+        <section class="admin-panel users-panel" id="users">
+
+            <div class="admin-panel-heading">
+
+                <div>
+                    <span class="admin-eyebrow">USER MANAGEMENT</span>
+                    <h3>Recent Users</h3>
+                    <p>Latest registered accounts on HealthAI</p>
+                </div>
+
+                <a href="{{ url_for('admin_users') }}" class="admin-view-all">
+                    View All
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+
+            <div class="admin-table-wrapper">
+
+                <table class="admin-table">
+
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email Address</th>
+                            <th>Role</th>
+                            <th>Registration Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in recent_users %}
+
+                        <tr>
+                            <td>
+                                <div class="table-user">
+                                    <div class="table-avatar">
+                                        {{ user.username[0]|upper }}
+                                    </div>
+
+                                    <strong>{{ user.username }}</strong>
+                                </div>
+                            </td>
+
+                            <td>{{ user.email }}</td>
+
+                            <td>
+                                <span class="role-badge {{ user.role }}">
+                                    {{ user.role }}
+                                </span>
+                            </td>
+
+                            <td>{{ user.created_at }}</td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="empty-table">
+                                No users registered yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- DISCLAIMER -->
+        <div class="admin-disclaimer">
+            <i class="fa-solid fa-circle-info"></i>
+            <p>
+                HealthAI is an experimental educational platform.
+                Its predictions are not medical diagnoses.
+            </p>
+        </div>
+
+
+       
+
+    </main>
+
+</div>
+
+
+<!-- CHART DATA -->
+<script id="chart-data" type="application/json">
+{
+    "labels": {{ chart_labels | tojson }},
+    "values": {{ chart_values | tojson }}
+}
+</script>
+
+<script>
+
+function toggleUserDropdown(event) {
+    event.stopPropagation();
+
+    document.querySelector(".user-dropdown").classList.toggle("open");
+}
+
+document.addEventListener("click", function(event) {
+    const dropdown = document.querySelector(".user-dropdown");
+
+    if (dropdown && !dropdown.contains(event.target)) {
+        dropdown.classList.remove("open");
+    }
+});
+
+const chartData = JSON.parse(
+    document.getElementById('chart-data').textContent
+);
+
+const chartElement = document.getElementById('predictionChart');
+
+new Chart(chartElement, {
+    type: 'line',
+
+    data: {
+        labels: chartData.labels,
+
+        datasets: [{
+            label: 'Predictions',
+            data: chartData.values,
+
+            borderColor: '#78AEE8',
+            backgroundColor: 'rgba(120, 174, 232, 0.15)',
+
+            fill: true,
+            tension: 0.4,
+            borderWidth: 3,
+
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#619BD8',
+            pointBorderColor: '#FFFFFF',
+            pointBorderWidth: 2
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0
+                },
+                grid: {
+                    color: '#EDF3F9'
+                }
+            },
+
+            x: {
+                grid: {
+                    display: false
+                }
+            }
+        }
+    }
+});
+</script>
+<!-- LOGOUT CONFIRMATION MODAL -->
+
+<div class="logout-modal-overlay" id="logoutModal">
+
+    <div class="logout-modal">
+
+        <div class="logout-modal-icon">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </div>
+
+        <h2>Ready to leave?</h2>
+
+        <p>
+            Are you sure you want to logout from your HealthAI account?
+        </p>
+
+        <div class="logout-modal-actions">
+
+            <button class="logout-cancel-btn" onclick="closeLogoutModal()">
+                Cancel
+            </button>
+
+            <a href="{{ url_for('logout') }}" class="logout-confirm-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Yes, Logout
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function openLogoutModal(event) {
+        event.preventDefault();
+        document.getElementById("logoutModal").classList.add("show");
+    }
+
+    function closeLogoutModal() {
+        document.getElementById("logoutModal").classList.remove("show");
+    }
+
+    document.getElementById("logoutModal").addEventListener("click", function(event) {
+        if (event.target === this) {
+            closeLogoutModal();
+        }
+    });
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            closeLogoutModal();
+        }
+    });
+</script>
+</body>
+</html>

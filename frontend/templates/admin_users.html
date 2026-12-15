@@ -1,0 +1,537 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthAI | User Management</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="admin-page">
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="{{ url_for('admin_dashboard') }}" class="sidebar-logo">
+            <span class="sidebar-logo-icon">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </span>
+            <span>HealthAI</span>
+        </a>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="{{ url_for('admin_dashboard') }}">
+                <i class="fa-solid fa-house"></i>
+                <span>Overview</span>
+            </a>
+
+            <a href="{{ url_for('admin_users') }}" class="active">
+                <i class="fa-solid fa-users"></i>
+                <span>Users</span>
+            </a>
+
+            <a href="{{ url_for('admin_predictions') }}">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Predictions</span>
+            </a>
+
+            <a href="{{ url_for('admin_models') }}">
+                <i class="fa-solid fa-brain"></i>
+                <span>AI Models</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="#" class="logout-link" onclick="openLogoutModal(event)">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </a>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+        <!-- TOPBAR -->
+        <header class="admin-topbar">
+
+            <div class="admin-topbar-heading">
+                <span class="admin-eyebrow">PLATFORM MANAGEMENT</span>
+                <h2>User Management</h2>
+                <p>Manage all registered HealthAI accounts.</p>
+            </div>
+
+            <div class="admin-topbar-right">
+
+                <div class="admin-platform-label">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    HealthAI Platform
+                </div>
+
+                <div class="user-dropdown">
+
+                    <button class="user-info" onclick="toggleUserDropdown(event)">
+
+                        <div class="user-avatar">
+                            {{ session.username[0]|upper }}
+                        </div>
+
+                        <div class="user-details">
+                            <strong>{{ session.username }}</strong>
+                            <small>Administrator</small>
+                        </div>
+
+                        <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+
+                    </button>
+
+                    <div class="user-dropdown-menu" id="userDropdownMenu">
+
+                        <a href="{{ url_for('admin_users') }}">
+                            <i class="fa-solid fa-users"></i>
+                            Manage Users
+                        </a>
+
+                        <div class="dropdown-divider"></div>
+
+                        <a href="#" class="dropdown-logout"
+                           onclick="openLogoutModal(event)">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            Logout
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME BANNER -->
+        <section class="admin-welcome">
+
+            <div>
+                <span class="admin-welcome-tag">ADMINISTRATION</span>
+
+                <h1>Manage Users 👥</h1>
+
+                <p>
+                    View, create, update and manage all accounts
+                    registered on HealthAI.
+                </p>
+            </div>
+
+            <div class="admin-welcome-icon">
+                <i class="fa-solid fa-users"></i>
+            </div>
+
+        </section>
+
+
+        <!-- USER SUMMARY -->
+        <section class="user-management-summary">
+
+            <div class="user-summary-icon">
+                <i class="fa-solid fa-user-group"></i>
+            </div>
+
+            <div>
+                <span>Total Registered Accounts</span>
+                <h2>{{ users|length }}</h2>
+                <p>Accounts matching your search</p>
+            </div>
+
+        </section>
+
+
+        <!-- USERS TABLE -->
+        <section class="admin-panel users-panel">
+
+            <div class="admin-panel-heading">
+
+                <div>
+                    <h3>All Users</h3>
+                    <p>View and manage registered accounts</p>
+                </div>
+
+                <div class="user-header-actions">
+
+                    <span class="user-total-badge">
+                        {{ users|length }} Accounts
+                    </span>
+
+                    <a href="{{ url_for('admin_add_user') }}"
+                       class="user-search-button add-user-button">
+
+                        <i class="fa-solid fa-user-plus"></i>
+                        Add User
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- SEARCH FORM -->
+            <form method="GET"
+                  action="{{ url_for('admin_users') }}"
+                  class="user-search-form">
+
+                <div class="user-search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search by username or email..."
+                        value="{{ search }}"
+                    >
+                </div>
+
+                <button type="submit" class="user-search-button">
+                    <i class="fa-solid fa-search"></i>
+                    Search
+                </button>
+
+                <a href="{{ url_for('admin_users') }}"
+                   class="user-reset-button">
+
+                    <i class="fa-solid fa-rotate-left"></i>
+                    Reset
+
+                </a>
+
+            </form>
+
+
+            <!-- TABLE -->
+            <div class="admin-table-wrapper">
+
+                <table class="admin-table user-management-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Registration Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in users %}
+
+                        <tr>
+
+                            <td>
+                                <span class="user-id">#{{ user.id }}</span>
+                            </td>
+
+                            <td>
+                                <div class="table-user">
+
+                                    <div class="table-avatar">
+                                        {{ user.username[0]|upper }}
+                                    </div>
+
+                                    <strong>{{ user.username }}</strong>
+
+                                </div>
+                            </td>
+
+                            <td>{{ user.email }}</td>
+
+                            <td>
+                                <span class="role-badge {{ user.role }}">
+
+                                    {% if user.role == 'admin' %}
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                    {% else %}
+                                        <i class="fa-solid fa-user"></i>
+                                    {% endif %}
+
+                                    {{ user.role|capitalize }}
+
+                                </span>
+                            </td>
+
+                            <td class="user-registration-date">
+                                {{ user.created_at }}
+                            </td>
+
+                            <!-- ACTIONS -->
+                            <td>
+
+                                <div class="user-actions">
+
+                                    <!-- EDIT -->
+                                    <a href="{{ url_for('admin_edit_user', user_id=user.id) }}"
+                                       class="edit-user-btn"
+                                       title="Edit user">
+
+                                        <i class="fa-solid fa-pen"></i>
+
+                                    </a>
+
+                                    <!-- DELETE -->
+                                    {% if user.id != session.user_id %}
+
+                                    <form method="POST"
+                                          action="{{ url_for('admin_delete_user', user_id=user.id) }}"
+                                          onsubmit="return confirmDelete('{{ user.username }}');">
+{% if user.id != session.user_id %}
+
+<button type="button"
+        class="delete-user-btn"
+        title="Delete user"
+        onclick="openDeleteModal('{{ user.id }}', '{{ user.username|e }}')">
+
+    <i class="fa-solid fa-trash"></i>
+
+</button>
+
+{% endif %}
+
+                                    </form>
+
+                                    {% else %}
+
+                                    <span class="current-user-label" title="Your account">
+                                        <i class="fa-solid fa-lock"></i>
+                                    </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6">
+
+                                <div class="empty-users">
+
+                                    <i class="fa-solid fa-users"></i>
+
+                                    <h3>No Users Found</h3>
+
+                                    <p>
+                                        Try another username or email address.
+                                    </p>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- LOGOUT CONFIRMATION MODAL -->
+<div class="logout-modal-overlay" id="logoutModal">
+
+    <div class="logout-modal">
+
+        <div class="logout-modal-icon">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </div>
+
+        <h2>Ready to leave?</h2>
+
+        <p>
+            Are you sure you want to logout from your HealthAI account?
+        </p>
+
+        <div class="logout-modal-actions">
+
+            <button class="logout-cancel-btn" onclick="closeLogoutModal()">
+                Cancel
+            </button>
+
+            <a href="{{ url_for('logout') }}" class="logout-confirm-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Yes, Logout
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script>
+// DELETE USER POPUP
+
+function openDeleteModal(userId, username) {
+
+    document.getElementById("deleteUsername").textContent = username;
+
+    document.getElementById("deleteUserForm").action =
+        "/admin/users/delete/" + userId;
+
+    document.getElementById("deleteModal").classList.add("show");
+}
+
+function closeDeleteModal() {
+
+    document.getElementById("deleteModal").classList.remove("show");
+}
+
+// Close when clicking outside
+document.getElementById("deleteModal").addEventListener("click", function(event) {
+
+    if (event.target === this) {
+        closeDeleteModal();
+    }
+
+});
+
+// Close with Escape
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape") {
+        closeDeleteModal();
+    }
+
+});
+    // USER DROPDOWN
+    function toggleUserDropdown(event) {
+
+        event.stopPropagation();
+
+        document.querySelector(".user-dropdown").classList.toggle("open");
+    }
+
+    document.addEventListener("click", function(event) {
+
+        const dropdown = document.querySelector(".user-dropdown");
+
+        if (dropdown && !dropdown.contains(event.target)) {
+            dropdown.classList.remove("open");
+        }
+
+    });
+
+
+    // DELETE CONFIRMATION
+    function confirmDelete(username) {
+
+        return confirm(
+            "Are you sure you want to delete the account of " +
+            username +
+            "?\n\nThis action will also delete this user's prediction history."
+        );
+
+    }
+
+
+    // LOGOUT MODAL
+    function openLogoutModal(event) {
+
+        event.preventDefault();
+
+        document.getElementById("logoutModal").classList.add("show");
+    }
+
+    function closeLogoutModal() {
+
+        document.getElementById("logoutModal").classList.remove("show");
+    }
+
+    document.getElementById("logoutModal").addEventListener("click", function(event) {
+
+        if (event.target === this) {
+            closeLogoutModal();
+        }
+
+    });
+
+    document.addEventListener("keydown", function(event) {
+
+        if (event.key === "Escape") {
+            closeLogoutModal();
+        }
+
+    });
+
+</script>
+<!-- DELETE CONFIRMATION MODAL -->
+<div class="delete-modal-overlay" id="deleteModal">
+
+    <div class="delete-modal">
+
+        <div class="delete-modal-icon">
+            <i class="fa-solid fa-trash"></i>
+        </div>
+
+        <h2>Delete User?</h2>
+
+        <p>
+            Are you sure you want to delete
+            <strong id="deleteUsername"></strong>?
+            This action cannot be undone.
+        </p>
+
+        <div class="delete-modal-actions">
+
+            <button type="button"
+                    class="delete-cancel-btn"
+                    onclick="closeDeleteModal()">
+                Cancel
+            </button>
+
+            <form id="deleteUserForm" method="POST">
+
+                <button type="submit" class="delete-confirm-btn">
+                    <i class="fa-solid fa-trash"></i>
+                    Delete User
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+</body>
+</html>

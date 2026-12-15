@@ -1,0 +1,589 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthAI | AI Models</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="admin-page">
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="{{ url_for('admin_dashboard') }}" class="sidebar-logo">
+            <span class="sidebar-logo-icon">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </span>
+            <span>HealthAI</span>
+        </a>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="{{ url_for('admin_dashboard') }}">
+                <i class="fa-solid fa-house"></i>
+                <span>Overview</span>
+            </a>
+
+            <a href="{{ url_for('admin_users') }}">
+                <i class="fa-solid fa-users"></i>
+                <span>Users</span>
+            </a>
+
+            <a href="{{ url_for('admin_predictions') }}">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Predictions</span>
+            </a>
+
+            <a href="{{ url_for('admin_models') }}" class="active">
+                <i class="fa-solid fa-brain"></i>
+                <span>AI Models</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="#" class="logout-link"
+               onclick="openLogoutModal(event)">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+        <!-- HEADER -->
+        <header class="admin-topbar">
+
+            <div class="admin-topbar-heading">
+                <span class="admin-eyebrow">PLATFORM MANAGEMENT</span>
+                <h2>AI Models Management</h2>
+                <p>Monitor all HealthAI prediction models.</p>
+            </div>
+
+            <div class="admin-topbar-right">
+
+                <div class="admin-platform-label">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    HealthAI Platform
+                </div>
+
+                <div class="user-dropdown">
+
+                    <button class="user-info"
+                            onclick="toggleUserDropdown(event)">
+
+                        <div class="user-avatar">
+                            {{ session.username[0]|upper }}
+                        </div>
+
+                        <div class="user-details">
+                            <strong>{{ session.username }}</strong>
+                            <small>Administrator</small>
+                        </div>
+
+                        <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+
+                    </button>
+
+                    <div class="user-dropdown-menu" id="userDropdownMenu">
+
+                        <a href="{{ url_for('admin_users') }}">
+                            <i class="fa-solid fa-users"></i>
+                            Manage Users
+                        </a>
+
+                        <div class="dropdown-divider"></div>
+
+                        <a href="#" class="dropdown-logout"
+                           onclick="openLogoutModal(event)">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            Logout
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- WELCOME -->
+        <section class="admin-welcome">
+
+            <div>
+                <span class="admin-welcome-tag">
+                    ARTIFICIAL INTELLIGENCE
+                </span>
+
+                <h1>Our AI Models 🧠</h1>
+
+                <p>
+                    Manage and monitor the five disease prediction services
+                    on the HealthAI platform.
+                </p>
+            </div>
+
+            <div class="admin-welcome-icon">
+                <i class="fa-solid fa-brain"></i>
+            </div>
+
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="model-stats-grid">
+
+            <div class="model-stat-card">
+                <div class="model-stat-icon purple">
+                    <i class="fa-solid fa-cubes"></i>
+                </div>
+
+                <div>
+                    <p>Total Models</p>
+                    <h3>{{ total_models }}</h3>
+                    <small>Disease services</small>
+                </div>
+            </div>
+
+            <div class="model-stat-card">
+                <div class="model-stat-icon green">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
+                <div>
+                    <p>Available</p>
+                    <h3>{{ available_models }}</h3>
+                    <small>Integrated services</small>
+                </div>
+            </div>
+
+            <div class="model-stat-card">
+                <div class="model-stat-icon orange">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+
+                <div>
+                    <p>Pending</p>
+                    <h3>{{ pending_models }}</h3>
+                    <small>Waiting for integration</small>
+                </div>
+            </div>
+
+            <div class="model-stat-card">
+                <div class="model-stat-icon blue">
+                    <i class="fa-solid fa-microchip"></i>
+                </div>
+
+                <div>
+                    <p>ML Tasks</p>
+                    <h3>{{ ml_tasks }}</h3>
+                    <small>Liver Disease service</small>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- MODELS HEADING -->
+        <section class="ai-models-heading">
+
+            <div>
+                <h2>Prediction Models</h2>
+                <p>Explore the AI services available on HealthAI.</p>
+            </div>
+
+            <span class="ai-models-count">
+                <i class="fa-solid fa-cubes"></i>
+                {{ models|length }} Models
+            </span>
+
+        </section>
+
+        <!-- MODEL CARDS -->
+        <section class="ai-models-grid">
+
+            {% for model in models %}
+
+            <div class="ai-model-card">
+
+                <div class="ai-model-card-top">
+
+                    <div class="ai-model-icon">
+                        <i class="fa-solid {{ model.icon }}"></i>
+                    </div>
+
+                    {% if model.status == "Available" %}
+
+                    <span class="ai-model-status available">
+                        <i class="fa-solid fa-circle-check"></i>
+                        Available
+                    </span>
+
+                    {% else %}
+
+                    <span class="ai-model-status pending">
+                        <i class="fa-solid fa-clock"></i>
+                        Integration Pending
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+                <h3>{{ model.name }}</h3>
+
+                <p>{{ model.description }}</p>
+
+                <div class="ai-model-card-footer">
+
+                    <span>
+                        <i class="fa-solid fa-microchip"></i>
+                        Machine Learning
+                    </span>
+
+                    <span>HealthAI</span>
+
+                </div>
+
+                {% if model.name == "Liver Disease" %}
+
+                <button type="button"
+                        class="model-details-btn"
+                        onclick="toggleModelDetails()">
+                    <span id="detailsButtonText">View Details</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+                {% else %}
+
+                <div class="model-pending-message">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                    Model not integrated yet
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        </section>
+
+        <!-- LIVER MODEL DETAILS -->
+        <section class="model-details-section"
+                 id="liverModelDetails"
+                 style="display: none;">
+
+            <div class="model-details-header">
+
+                <div>
+                    <span class="admin-welcome-tag">
+                        MODEL INFORMATION
+                    </span>
+
+                    <h2>Liver Disease Model Details</h2>
+
+                    <p>
+                        Technical overview of the integrated Machine Learning
+                        components.
+                    </p>
+                </div>
+
+                <button type="button"
+                        class="model-close-btn"
+                        onclick="toggleModelDetails()">
+                    <i class="fa-solid fa-xmark"></i>
+                    Close
+                </button>
+
+            </div>
+
+            <div class="model-tasks-grid">
+
+                <div class="model-task-card">
+                    <div class="model-task-icon">
+                        <i class="fa-solid fa-code-branch"></i>
+                    </div>
+
+                    <h3>Binary Classification</h3>
+
+                    <p>
+                        Classifies the input data into two classes:
+                        Healthy or Liver Disease.
+                    </p>
+
+                    <span class="model-task-label">Random Forest</span>
+                </div>
+
+                <div class="model-task-card">
+                    <div class="model-task-icon">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+
+                    <h3>Multiclass Classification</h3>
+
+                    <p>
+                        Estimates the predicted category:
+                        Sain, Moyen or Sévère.
+                    </p>
+
+                    <span class="model-task-label">XGBoost</span>
+                </div>
+
+                <div class="model-task-card">
+                    <div class="model-task-icon">
+                        <i class="fa-solid fa-object-group"></i>
+                    </div>
+
+                    <h3>Patient Segmentation</h3>
+
+                    <p>
+                        Groups patients according to similarities
+                        in their liver enzyme measurements.
+                    </p>
+
+                    <span class="model-task-label">K-Means · 2 Clusters</span>
+                </div>
+
+            </div>
+
+            <div class="model-information-note">
+                <i class="fa-solid fa-circle-info"></i>
+
+                <p>
+                    These models are experimental academic tools.
+                    Their outputs are not medical diagnoses and must
+                    not replace professional medical evaluation.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- PREDICTION CHART -->
+        <section class="model-chart-section">
+
+            <div class="model-chart-heading">
+                <div>
+                    <h2>Prediction Distribution</h2>
+                    <p>Number of predictions recorded for each disease.</p>
+                </div>
+
+                <span class="chart-heading-icon">
+                    <i class="fa-solid fa-chart-column"></i>
+                </span>
+            </div>
+
+            {% if chart_labels %}
+
+            <div class="model-chart-container">
+                <canvas id="modelPredictionsChart"></canvas>
+            </div>
+
+            {% else %}
+
+            <div class="model-chart-empty">
+                <i class="fa-solid fa-chart-simple"></i>
+                <h3>No prediction data yet</h3>
+                <p>
+                    Prediction statistics will appear here
+                    when users start using the platform.
+                </p>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- INFORMATION NOTE -->
+        <div class="ai-models-note">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            <p>
+                Currently, Liver Disease is the integrated prediction
+                service. The other disease models are planned for
+                future integration.
+            </p>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- LOGOUT MODAL -->
+<div class="logout-modal-overlay" id="logoutModal">
+
+    <div class="logout-modal">
+
+        <div class="logout-modal-icon">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </div>
+
+        <h2>Ready to leave?</h2>
+
+        <p>
+            Are you sure you want to logout from your HealthAI account?
+        </p>
+
+        <div class="logout-modal-actions">
+
+            <button class="logout-cancel-btn"
+                    onclick="closeLogoutModal()">
+                Cancel
+            </button>
+
+            <a href="{{ url_for('logout') }}"
+               class="logout-confirm-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Yes, Logout
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+<script id="chart-data" type="application/json">
+    {
+        "labels": {{ chart_labels|tojson }},
+        "values": {{ chart_values|tojson }}
+    }
+</script>
+<script>
+
+    // USER DROPDOWN
+    function toggleUserDropdown(event) {
+        event.stopPropagation();
+
+        document.querySelector(".user-dropdown").classList.toggle("open");
+    }
+
+    document.addEventListener("click", function(event) {
+        const dropdown = document.querySelector(".user-dropdown");
+
+        if (dropdown && !dropdown.contains(event.target)) {
+            dropdown.classList.remove("open");
+        }
+    });
+
+    // LOGOUT MODAL
+    function openLogoutModal(event) {
+        event.preventDefault();
+        document.getElementById("logoutModal").classList.add("show");
+    }
+
+    function closeLogoutModal() {
+        document.getElementById("logoutModal").classList.remove("show");
+    }
+
+    document.getElementById("logoutModal").addEventListener(
+        "click",
+        function(event) {
+            if (event.target === this) {
+                closeLogoutModal();
+            }
+        }
+    );
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            closeLogoutModal();
+        }
+    });
+
+    // LIVER MODEL DETAILS
+    function toggleModelDetails() {
+
+        const details = document.getElementById("liverModelDetails");
+        const buttonText = document.getElementById("detailsButtonText");
+
+        if (details.style.display === "none") {
+            details.style.display = "block";
+
+            if (buttonText) {
+                buttonText.textContent = "View Details";
+            }
+
+            details.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        } else {
+            details.style.display = "none";
+
+            if (buttonText) {
+                buttonText.textContent = "View Details";
+            }
+        }
+    }
+
+    // PREDICTION DISTRIBUTION CHART
+    const chartCanvas = document.getElementById("modelPredictionsChart");
+
+    if (chartCanvas) {
+
+     const chartData = JSON.parse(
+    document.getElementById("chart-data").textContent
+);
+
+const chartLabels = chartData.labels;
+const chartValues = chartData.values;
+        new Chart(chartCanvas, {
+            type: "bar",
+
+            data: {
+                labels: chartLabels,
+
+                datasets: [{
+                    label: "Number of Predictions",
+                    data: chartValues,
+                    borderRadius: 8,
+                    maxBarThickness: 55
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+</script>
+
+</body>
+</html>

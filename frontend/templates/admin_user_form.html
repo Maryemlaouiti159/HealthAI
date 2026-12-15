@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        HealthAI | {% if mode == 'add' %}Add User{% else %}Edit User{% endif %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="admin-page">
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="{{ url_for('admin_dashboard') }}" class="sidebar-logo">
+            <span class="sidebar-logo-icon">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </span>
+            <span>HealthAI</span>
+        </a>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="{{ url_for('admin_dashboard') }}">
+                <i class="fa-solid fa-house"></i>
+                <span>Overview</span>
+            </a>
+
+            <a href="{{ url_for('admin_users') }}" class="active">
+                <i class="fa-solid fa-users"></i>
+                <span>Users</span>
+            </a>
+
+            <a href="{{ url_for('admin_predictions') }}">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Predictions</span>
+            </a>
+
+            <a href="{{ url_for('admin_models') }}">
+                <i class="fa-solid fa-brain"></i>
+                <span>AI Models</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('logout') }}" class="logout-link">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </a>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+        <!-- TOPBAR -->
+        <header class="admin-topbar">
+
+            <div class="admin-topbar-heading">
+                <span class="admin-eyebrow">PLATFORM MANAGEMENT</span>
+
+                <h2>
+                    {% if mode == 'add' %}
+                        Add New User
+                    {% else %}
+                        Edit User
+                    {% endif %}
+                </h2>
+
+                <p>Manage HealthAI account information.</p>
+            </div>
+
+            <div class="admin-topbar-right">
+
+                <div class="admin-platform-label">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    HealthAI Platform
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME -->
+        <section class="admin-welcome">
+
+            <div>
+                <span class="admin-welcome-tag">USER MANAGEMENT</span>
+
+                <h1>
+                    {% if mode == 'add' %}
+                        Create a New Account
+                    {% else %}
+                        Update Account Information
+                    {% endif %}
+                </h1>
+
+                <p>
+                    {% if mode == 'add' %}
+                        Enter the information to create a new HealthAI account.
+                    {% else %}
+                        Modify the selected user's information.
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="admin-welcome-icon">
+                <i class="fa-solid fa-user-pen"></i>
+            </div>
+
+        </section>
+
+
+        <!-- USER FORM -->
+        <section class="admin-panel user-form-panel">
+
+            <div class="admin-panel-heading">
+                <div>
+                    <h3>
+                        {% if mode == 'add' %}
+                            User Information
+                        {% else %}
+                            Edit User Information
+                        {% endif %}
+                    </h3>
+
+                    <p>Complete the fields below.</p>
+                </div>
+            </div>
+
+
+            <form method="POST" class="admin-user-form">
+
+                <!-- USERNAME -->
+                <div class="form-group">
+
+                    <label for="username">Username</label>
+
+                    <div class="form-input-wrapper">
+                        <i class="fa-solid fa-user"></i>
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Enter username"
+                            value="{{ user.username if user else '' }}"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+
+                <!-- EMAIL -->
+                <div class="form-group">
+
+                    <label for="email">Email Address</label>
+
+                    <div class="form-input-wrapper">
+                        <i class="fa-solid fa-envelope"></i>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter email address"
+                            value="{{ user.email if user else '' }}"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+
+                <!-- PASSWORD -->
+                <div class="form-group">
+
+                    <label for="password">
+                        Password
+
+                        {% if mode == 'edit' %}
+                            <small>(Leave empty to keep current password)</small>
+                        {% endif %}
+                    </label>
+
+                    <div class="form-input-wrapper">
+                        <i class="fa-solid fa-lock"></i>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="{% if mode == 'add' %}Enter password{% else %}Enter new password{% endif %}"
+                            {% if mode == 'add' %}required{% endif %}
+                            minlength="8"
+                        >
+                    </div>
+
+                </div>
+
+
+                <!-- ROLE -->
+                <div class="form-group">
+
+                    <label for="role">Account Role</label>
+
+                    <div class="form-input-wrapper">
+                        <i class="fa-solid fa-shield-halved"></i>
+
+                        <select id="role" name="role" required>
+
+                            <option value="user"
+                                {% if user and user.role == 'user' %}
+                                    selected
+                                {% endif %}>
+                                User
+                            </option>
+
+                            <option value="admin"
+                                {% if user and user.role == 'admin' %}
+                                    selected
+                                {% endif %}>
+                                Administrator
+                            </option>
+
+                        </select>
+                    </div>
+
+                </div>
+
+
+                <!-- BUTTONS -->
+                <div class="user-form-actions">
+
+                    <a href="{{ url_for('admin_users') }}"
+                       class="user-reset-button">
+
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Cancel
+
+                    </a>
+
+                    <button type="submit" class="user-search-button">
+
+                        <i class="fa-solid fa-check"></i>
+
+                        {% if mode == 'add' %}
+                            Create User
+                        {% else %}
+                            Save Changes
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,433 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthAI | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="{{ url_for('user_dashboard') }}" class="sidebar-logo">
+            <span class="sidebar-logo-icon">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </span>
+            <span>HealthAI</span>
+        </a>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav class="sidebar-menu">
+            <a href="#overview" class="active">
+                <i class="fa-solid fa-house"></i>
+                <span>Overview</span>
+            </a>
+
+          <a href="{{ url_for('user_predictions') }}">
+    <i class="fa-solid fa-stethoscope"></i>
+    <span>Predictions</span>
+</a>
+
+            <a href="{{ url_for('user_history') }}">
+    <i class="fa-solid fa-clock-rotate-left"></i>
+    <span>My History</span>
+</a>
+<a href="{{ url_for('user_profile') }}">
+    <i class="fa-regular fa-user"></i>
+    <span>My Profile</span>
+</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            
+
+     <a href="#" class="logout-link" onclick="openLogoutModal(event)">
+    <i class="fa-solid fa-right-from-bracket"></i>
+    Logout
+</a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <!-- TOPBAR -->
+        <header class="dashboard-topbar">
+
+            <div class="topbar-heading">
+                <span class="dashboard-eyebrow">YOUR PERSONAL SPACE</span>
+                <h2>Dashboard</h2>
+                <p>Welcome to your personal health overview.</p>
+            </div>
+
+      <div class="user-dropdown">
+
+    <button class="user-info" onclick="toggleUserDropdown(event)">
+        <div class="user-avatar">
+            {{ session.username[0]|upper }}
+        </div>
+
+        <div class="user-details">
+            <strong>{{ session.username }}</strong>
+            <small>Patient Account</small>
+        </div>
+
+        <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+    </button>
+
+    <div class="user-dropdown-menu" id="userDropdownMenu">
+
+        <a href="{{ url_for('user_profile') }}">
+            <i class="fa-regular fa-user"></i>
+            My Profile
+        </a>
+
+        <a href="{{ url_for('user_history') }}">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            My History
+        </a>
+
+        <div class="dropdown-divider"></div>
+
+        <a href="#" class="dropdown-logout" onclick="openLogoutModal(event)">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </a>
+
+    </div>
+
+</div>
+
+        </header>
+
+
+        <section class="dashboard-content" id="overview">
+
+            <!-- WELCOME BANNER -->
+            <div class="welcome-banner">
+
+                <div class="welcome-text">
+                    <span class="welcome-label">
+                        <i class="fa-solid fa-sparkles"></i>
+                        WELCOME TO HEALTHAI
+                    </span>
+
+                    <h1>Hello, {{ session.username }}! 👋</h1>
+
+                    <p>
+                        Your health journey starts with knowledge.
+                        Explore our AI-powered prediction tools
+                        and discover a smarter way to understand your health.
+                    </p>
+
+                    <a href="#services" class="welcome-btn">
+                        Explore Predictions
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="welcome-illustration">
+                    <div class="welcome-cloud welcome-cloud-one"></div>
+                    <div class="welcome-cloud welcome-cloud-two"></div>
+
+                    <div class="welcome-heart">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                    </div>
+
+                    <div class="welcome-mini-icon">
+                        <i class="fa-solid fa-plus"></i>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- STATISTICS -->
+            <div class="dashboard-section-title">
+                <div>
+                    <span class="dashboard-eyebrow">AT A GLANCE</span>
+                    <h2>Your HealthAI Overview</h2>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+
+                    <div>
+                        <h3>05</h3>
+                        <p>AI Models</p>
+                        <small>Prediction categories</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon pink">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+
+                    <div>
+                        <h3>Explore</h3>
+                        <p>Prediction Center</p>
+                        <small>Discover your health indicators</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fa-solid fa-shield-heart"></i>
+                    </div>
+
+                    <div>
+                        <h3>HealthAI</h3>
+                        <p>Your AI Companion</p>
+                        <small>Technology for health awareness</small>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- PREDICTION SERVICES -->
+            <section id="services" class="services-section">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="dashboard-eyebrow">AI-POWERED TOOLS</span>
+                        <h2>Explore Prediction Services</h2>
+                        <p>Choose a category to discover its prediction tool.</p>
+                    </div>
+
+                    <span class="available-label">
+                        <i class="fa-solid fa-circle"></i>
+                        5 Categories
+                    </span>
+                </div>
+
+
+                <div class="disease-grid">
+
+                    <article class="disease-card">
+                        <div class="disease-card-top">
+                            <div class="disease-icon diabetes">
+                                <i class="fa-solid fa-droplet"></i>
+                            </div>
+                            <span class="disease-number">01</span>
+                        </div>
+
+                        <h3>Diabetes</h3>
+                        <p>
+                            Explore diabetes risk indicators
+                            using selected health information.
+                        </p>
+
+                        <a href="#" class="prediction-link">
+                            Explore model
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </article>
+
+
+                    <article class="disease-card">
+                        <div class="disease-card-top">
+                            <div class="disease-icon heart">
+                                <i class="fa-solid fa-heart-pulse"></i>
+                            </div>
+                            <span class="disease-number">02</span>
+                        </div>
+
+                        <h3>Heart Disease</h3>
+                        <p>
+                            Explore cardiovascular risk indicators
+                            with our machine learning model.
+                        </p>
+
+                        <a href="#" class="prediction-link">
+                            Explore model
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </article>
+
+
+                    <article class="disease-card">
+                        <div class="disease-card-top">
+                            <div class="disease-icon cancer">
+                                <i class="fa-solid fa-ribbon"></i>
+                            </div>
+                            <span class="disease-number">03</span>
+                        </div>
+
+                        <h3>Breast Cancer</h3>
+                        <p>
+                            Analyze selected clinical features
+                            using an experimental AI model.
+                        </p>
+
+                        <a href="#" class="prediction-link">
+                            Explore model
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </article>
+
+
+                    <article class="disease-card">
+                        <div class="disease-card-top">
+                            <div class="disease-icon kidney">
+<i class="fa-solid fa-notes-medical"></i>                            </div>
+                            <span class="disease-number">04</span>
+                        </div>
+
+                        <h3>Kidney Disease</h3>
+                        <p>
+                            Explore indicators related to
+                            kidney health and risk estimation.
+                        </p>
+
+                        <a href="#" class="prediction-link">
+                            Explore model
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </article>
+
+<article class="disease-card">
+    <div class="disease-card-top">
+        <div class="disease-icon liver">
+<i class="fa-solid fa-flask"></i>      </div>
+        <span class="disease-number">05</span>
+    </div>
+
+    <h3>Liver Disease</h3>
+
+    <p>
+        Explore selected health indicators
+        related to liver disease.
+    </p>
+
+    <a href="{{ url_for('liver_prediction') }}" class="prediction-link">
+        Explore model
+        <i class="fa-solid fa-arrow-right"></i>
+    </a>
+</article>
+
+                </div>
+
+            </section>
+
+
+        
+
+
+
+
+            <!-- DISCLAIMER -->
+            <div class="dashboard-disclaimer">
+                <i class="fa-solid fa-circle-info"></i>
+
+                <p>
+                    <strong>Important:</strong>
+                    HealthAI predictions are experimental and intended
+                    for educational and informational purposes only.
+                    They are not medical diagnoses or a substitute
+                    for professional medical advice.
+                </p>
+            </div>
+
+
+            
+
+        </section>
+
+    </main>
+
+</div>
+<!-- LOGOUT CONFIRMATION MODAL -->
+
+<div class="logout-modal-overlay" id="logoutModal">
+
+    <div class="logout-modal">
+
+        <div class="logout-modal-icon">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </div>
+
+        <h2>Ready to leave?</h2>
+
+        <p>
+            Are you sure you want to logout from your HealthAI account?
+        </p>
+
+        <div class="logout-modal-actions">
+
+            <button class="logout-cancel-btn" onclick="closeLogoutModal()">
+                Cancel
+            </button>
+
+            <a href="{{ url_for('logout') }}" class="logout-confirm-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Yes, Logout
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function toggleUserDropdown(event) {
+    event.stopPropagation();
+
+    document.querySelector(".user-dropdown").classList.toggle("open");
+}
+
+document.addEventListener("click", function(event) {
+    const dropdown = document.querySelector(".user-dropdown");
+
+    if (!dropdown.contains(event.target)) {
+        dropdown.classList.remove("open");
+    }
+});
+    function openLogoutModal(event) {
+        event.preventDefault();
+        document.getElementById("logoutModal").classList.add("show");
+    }
+
+    function closeLogoutModal() {
+        document.getElementById("logoutModal").classList.remove("show");
+    }
+
+    document.getElementById("logoutModal").addEventListener("click", function(event) {
+        if (event.target === this) {
+            closeLogoutModal();
+        }
+    });
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            closeLogoutModal();
+        }
+    });
+</script>
+
+</body>
+</html>

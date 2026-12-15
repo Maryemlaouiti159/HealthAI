@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthAI | Predictions</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+
+    
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <a href="{{ url_for('user_dashboard') }}" class="sidebar-logo">
+        <span class="sidebar-logo-icon">
+            <i class="fa-solid fa-heart-pulse"></i>
+        </span>
+        <span>HealthAI</span>
+    </a>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <nav class="sidebar-menu">
+
+        <a href="{{ url_for('user_dashboard') }}">
+            <i class="fa-solid fa-house"></i>
+            <span>Overview</span>
+        </a>
+
+        <a href="{{ url_for('user_predictions') }}" class="active">
+            <i class="fa-solid fa-stethoscope"></i>
+            <span>Predictions</span>
+        </a>
+
+        <a href="{{ url_for('user_history') }}">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>My History</span>
+        </a>
+
+        <a href="{{ url_for('user_profile') }}">
+            <i class="fa-regular fa-user"></i>
+            <span>My Profile</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="#" class="logout-link" onclick="openLogoutModal(event)">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </a>
+    </div>
+
+</aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <header class="dashboard-topbar">
+            <div>
+                <h2>Predictions</h2>
+                <p>Explore our AI-powered health assessments.</p>
+            </div>
+
+          <div class="user-dropdown">
+
+    <button class="user-info" onclick="toggleUserDropdown(event)">
+        <div class="user-avatar">
+            {{ session.username[0]|upper }}
+        </div>
+
+        <div class="user-details">
+            <strong>{{ session.username }}</strong>
+            <small>Patient Account</small>
+        </div>
+
+        <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+    </button>
+
+    <div class="user-dropdown-menu" id="userDropdownMenu">
+
+        <a href="{{ url_for('user_profile') }}">
+            <i class="fa-regular fa-user"></i>
+            My Profile
+        </a>
+
+        <a href="{{ url_for('user_history') }}">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            My History
+        </a>
+
+        <div class="dropdown-divider"></div>
+
+        <a href="#" class="dropdown-logout" onclick="openLogoutModal(event)">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </a>
+
+    </div>
+
+</div>
+        </header>
+
+        <!-- WELCOME BANNER -->
+        <section class="prediction-banner">
+            <div>
+                <span class="prediction-tag">HEALTHAI SERVICES</span>
+                <h1>Your Health, Our Priority</h1>
+                <p>
+                    Select a health assessment below to get started.
+                    Our machine learning models analyze your information
+                    and provide an experimental prediction.
+                </p>
+            </div>
+
+            <div class="prediction-banner-icon">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+        </section>
+
+        <!-- DISEASE CARDS -->
+        <section class="prediction-section">
+
+            <div class="prediction-heading">
+                <div>
+                    <h2>Available Predictions</h2>
+                    <p>Choose the assessment you want to perform.</p>
+                </div>
+
+                <span>{{ diseases|length }} AI Models</span>
+            </div>
+
+            <div class="prediction-grid">
+
+                {% for disease in diseases %}
+
+                <article class="prediction-card">
+
+                    <div class="prediction-card-icon {{ disease.color }}">
+                        <i class="fa-solid {{ disease.icon }}"></i>
+                    </div>
+
+                    <span class="prediction-number">
+                        0{{ loop.index }}
+                    </span>
+
+                    <h3>{{ disease.name }}</h3>
+
+                    <p>{{ disease.description }}</p>
+
+                    <a href="{{ url_for('liver_prediction') }}" class="prediction-start-btn">
+                        Start Prediction
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+
+                </article>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <!-- DISCLAIMER -->
+        <div class="prediction-disclaimer">
+            <i class="fa-solid fa-circle-info"></i>
+            <p>
+                HealthAI predictions are experimental and intended
+                for educational purposes only. They do not replace
+                professional medical advice or diagnosis.
+            </p>
+        </div>
+
+        
+
+    </main>
+</div>
+
+<!-- LOGOUT MODAL -->
+<div class="logout-modal-overlay" id="logoutModal">
+
+    <div class="logout-modal">
+
+        <div class="logout-modal-icon">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </div>
+
+        <h2>Ready to leave?</h2>
+
+        <p>Are you sure you want to logout from your HealthAI account?</p>
+
+        <div class="logout-modal-actions">
+
+            <button class="logout-cancel-btn"
+                    onclick="closeLogoutModal()">
+                Cancel
+            </button>
+
+            <a href="{{ url_for('logout') }}"
+               class="logout-confirm-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Yes, Logout
+            </a>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function toggleUserDropdown(event) {
+    event.stopPropagation();
+
+    document.querySelector(".user-dropdown").classList.toggle("open");
+}
+
+document.addEventListener("click", function(event) {
+    const dropdown = document.querySelector(".user-dropdown");
+
+    if (!dropdown.contains(event.target)) {
+        dropdown.classList.remove("open");
+    }
+});
+function openLogoutModal(event) {
+    event.preventDefault();
+    document.getElementById("logoutModal").classList.add("show");
+}
+
+function closeLogoutModal() {
+    document.getElementById("logoutModal").classList.remove("show");
+}
+
+document.getElementById("logoutModal").addEventListener("click", function(event) {
+    if (event.target === this) {
+        closeLogoutModal();
+    }
+});
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeLogoutModal();
+    }
+});
+</script>
+
+</body>
+</html>

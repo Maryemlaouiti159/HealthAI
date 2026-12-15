@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register | HealthAI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="auth-page">
+
+    <!-- Floating clouds -->
+    <div class="cloud cloud-one"></div>
+    <div class="cloud cloud-two"></div>
+    <div class="cloud cloud-three"></div>
+    <div class="cloud cloud-four"></div>
+    <div class="cloud cloud-five"></div>
+
+    <a href="{{ url_for('home') }}" class="auth-back">
+        <i class="fa-solid fa-arrow-left"></i> Back to Home
+    </a>
+
+    <main class="auth-wrapper">
+
+        <div class="auth-card register-card">
+
+            <div class="auth-logo">
+                <div class="auth-logo-icon">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+                <span>HealthAI</span>
+            </div>
+
+            <div class="auth-heading">
+                <span class="auth-label">JOIN OUR COMMUNITY</span>
+
+                <h1>Create Your <span>Account</span></h1>
+
+                <p>Join HealthAI and discover a smarter way to understand your health.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="auth-message {{ category }}">
+                        <i class="fa-solid fa-circle-info"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" class="auth-form">
+
+                <div class="auth-input-group">
+                    <label for="username">Username</label>
+
+                    <div class="auth-input-box">
+                        <i class="fa-regular fa-user"></i>
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Choose a username"
+                            autocomplete="username"
+                            required>
+                    </div>
+                </div>
+
+                <div class="auth-input-group">
+                    <label for="email">Email Address</label>
+
+                    <div class="auth-input-box">
+                        <i class="fa-regular fa-envelope"></i>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email"
+                            autocomplete="email"
+                            required>
+                    </div>
+                </div>
+
+                <div class="auth-input-group">
+                    <label for="password">Password</label>
+
+                    <div class="auth-input-box">
+                        <i class="fa-solid fa-lock"></i>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password (8 characters minimum)"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required>
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Create My Account
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+            <div class="auth-divider">
+                <span></span>
+                <small>WELCOME TO HEALTHAI</small>
+                <span></span>
+            </div>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Login here</a>
+            </p>
+
+        </div>
+
+        <p class="auth-footer">
+            <i class="fa-solid fa-shield-heart"></i>
+            Your information is protected by HealthAI.
+        </p>
+
+    </main>
+
+</body>
+</html>

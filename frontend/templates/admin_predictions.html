@@ -1,0 +1,346 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthAI | Predictions</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="admin-page">
+
+<div class="admin-layout">
+
+    
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <a href="{{ url_for('admin_dashboard') }}" class="sidebar-logo">
+        <span class="sidebar-logo-icon">
+            <i class="fa-solid fa-heart-pulse"></i>
+        </span>
+        <span>HealthAI</span>
+    </a>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <nav class="sidebar-menu">
+
+        <a href="{{ url_for('admin_dashboard') }}">
+            <i class="fa-solid fa-house"></i>
+            <span>Overview</span>
+        </a>
+
+        <a href="{{ url_for('admin_users') }}">
+            <i class="fa-solid fa-users"></i>
+            <span>Users</span>
+        </a>
+
+        <a href="{{ url_for('admin_predictions') }}" class="active">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Predictions</span>
+        </a>
+
+        <a href="{{ url_for('admin_models') }}">
+            <i class="fa-solid fa-brain"></i>
+            <span>AI Models</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="#" class="logout-link" onclick="openLogoutModal(event)">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </a>
+    </div>
+
+</aside>
+
+
+    <main class="admin-main">
+
+       
+<!-- TOPBAR -->
+<header class="admin-topbar">
+
+    <div class="admin-topbar-heading">
+        <span class="admin-eyebrow">PLATFORM MANAGEMENT</span>
+        <h2>Predictions Management</h2>
+        <p>Monitor all prediction activities on HealthAI.</p>
+    </div>
+
+    <div class="admin-topbar-right">
+
+        <div class="admin-platform-label">
+            <i class="fa-solid fa-heart-pulse"></i>
+            HealthAI Platform
+        </div>
+
+        <div class="user-dropdown">
+
+            <button class="user-info" onclick="toggleUserDropdown(event)">
+
+                <div class="user-avatar">
+                    {{ session.username[0]|upper }}
+                </div>
+
+                <div class="user-details">
+                    <strong>{{ session.username }}</strong>
+                    <small>Administrator</small>
+                </div>
+
+                <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+
+            </button>
+
+            <div class="user-dropdown-menu" id="userDropdownMenu">
+
+                <a href="{{ url_for('admin_users') }}">
+                    <i class="fa-solid fa-users"></i>
+                    Manage Users
+                </a>
+
+                <div class="dropdown-divider"></div>
+
+                <a href="#" class="dropdown-logout"
+                   onclick="openLogoutModal(event)">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+        <section class="admin-welcome">
+            <div>
+                <span class="admin-welcome-tag">ADMINISTRATION</span>
+                <h1>All Predictions 📊</h1>
+                <p>View and monitor the prediction history recorded on HealthAI.</p>
+            </div>
+
+            <div class="admin-welcome-icon">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+        </section>
+
+        <section class="prediction-summary">
+            <div class="prediction-summary-icon">
+                <i class="fa-solid fa-file-medical"></i>
+            </div>
+
+            <div>
+                <span>Total Recorded Predictions</span>
+                <h2>{{ predictions|length }}</h2>
+                <p>Prediction records stored on the platform</p>
+            </div>
+        </section>
+
+        <section class="admin-panel users-panel prediction-panel">
+
+            <div class="admin-panel-heading">
+                <div>
+                    <h3>Prediction History</h3>
+                    <p>All user prediction records</p>
+                </div>
+
+                <span class="prediction-count">
+                    {{ predictions|length }} Records
+                </span>
+            </div>
+
+            <div class="admin-table-wrapper">
+
+                <table class="admin-table prediction-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Disease</th>
+                            <th>Result</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for prediction in predictions %}
+
+                        <tr>
+                            <td>
+                                <span class="prediction-id">
+                                    #{{ prediction.id }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong class="prediction-username">
+                                    {{ prediction.username }}
+                                </strong>
+                            </td>
+
+                            <td>{{ prediction.email }}</td>
+
+                            <td>
+                                <span class="prediction-disease">
+                                    {{ prediction.disease }}
+                                </span>
+                            </td>
+
+                           <td>
+    {% set result = prediction.result|string %}
+
+    {% if "Liver Disease (Class 1)" in result %}
+        <span class="result-danger">Liver Disease Detected</span>
+
+    {% elif "Healthy (Class 0)" in result or "Sain" in result %}
+        <span class="result-success">Healthy</span>
+
+    {% elif "Sévère" in result %}
+        <span class="result-danger">Severe Level</span>
+
+    {% elif "Moyen" in result %}
+        <span class="result-warning">Moderate Level</span>
+
+    {% else %}
+        {{ result.split(" | ")[0] }}
+    {% endif %}
+</td>
+
+                            <td class="prediction-date">
+                                {{ prediction.created_at }}
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-predictions">
+                                    <div class="empty-predictions-icon">
+                                        <i class="fa-solid fa-chart-line"></i>
+                                    </div>
+
+                                    <h3>No Predictions Yet</h3>
+
+                                    <p>
+                                        Prediction records will appear here
+                                        when users start using HealthAI services.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <div class="prediction-disclaimer">
+            <i class="fa-solid fa-shield-heart"></i>
+            <p>
+                HealthAI predictions are experimental estimates and are
+                not a substitute for professional medical diagnosis.
+            </p>
+        </div>
+
+    
+        
+
+    </main>
+
+</div>
+<!-- LOGOUT CONFIRMATION MODAL -->
+
+<div class="logout-modal-overlay" id="logoutModal">
+
+    <div class="logout-modal">
+
+        <div class="logout-modal-icon">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </div>
+
+        <h2>Ready to leave?</h2>
+
+        <p>
+            Are you sure you want to logout from your HealthAI account?
+        </p>
+
+        <div class="logout-modal-actions">
+
+            <button class="logout-cancel-btn" onclick="closeLogoutModal()">
+                Cancel
+            </button>
+
+            <a href="{{ url_for('logout') }}" class="logout-confirm-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Yes, Logout
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // ADMIN PROFILE DROPDOWN
+
+// USER DROPDOWN
+
+function toggleUserDropdown(event) {
+    event.stopPropagation();
+
+    document.querySelector(".user-dropdown").classList.toggle("open");
+}
+
+document.addEventListener("click", function(event) {
+    const dropdown = document.querySelector(".user-dropdown");
+
+    if (dropdown && !dropdown.contains(event.target)) {
+        dropdown.classList.remove("open");
+    }
+});
+    function openLogoutModal(event) {
+        event.preventDefault();
+        document.getElementById("logoutModal").classList.add("show");
+    }
+
+    function closeLogoutModal() {
+        document.getElementById("logoutModal").classList.remove("show");
+    }
+
+    document.getElementById("logoutModal").addEventListener("click", function(event) {
+        if (event.target === this) {
+            closeLogoutModal();
+        }
+    });
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            closeLogoutModal();
+        }
+    });
+</script>
+</body>
+</html>

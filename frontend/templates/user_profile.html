@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthAI | My Profile</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="{{ url_for('user_dashboard') }}" class="sidebar-logo">
+            <span class="sidebar-logo-icon">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </span>
+            <span>HealthAI</span>
+        </a>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="{{ url_for('user_dashboard') }}">
+                <i class="fa-solid fa-house"></i>
+                <span>Overview</span>
+            </a>
+
+            <a href="{{ url_for('user_dashboard') }}#services">
+                <i class="fa-solid fa-stethoscope"></i>
+                <span>Predictions</span>
+            </a>
+
+            <a href="{{ url_for('user_dashboard') }}#history">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>My History</span>
+            </a>
+
+            <a href="{{ url_for('user_profile') }}" class="active">
+                <i class="fa-regular fa-user"></i>
+                <span>My Profile</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            
+
+            <a href="#" class="logout-link"
+               onclick="openLogoutModal(event)">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <!-- TOPBAR -->
+        <header class="dashboard-topbar">
+
+            <div class="topbar-heading">
+                <span class="dashboard-eyebrow">ACCOUNT SETTINGS</span>
+                <h2>My Profile</h2>
+                <p>Manage your personal information and account security.</p>
+            </div>
+
+           
+
+        </header>
+
+
+        <section class="dashboard-content profile-page-content">
+
+            <!-- PROFILE HEADER -->
+            <div class="profile-welcome-banner">
+
+                <div>
+                    <span class="profile-welcome-label">
+                        <i class="fa-solid fa-user-check"></i>
+                        PERSONAL ACCOUNT
+                    </span>
+
+                    <h1>Manage Your Profile</h1>
+
+                    <p>
+                        Keep your information up to date
+                        and make sure your account stays secure.
+                    </p>
+                </div>
+
+                <div class="profile-banner-icon">
+                    <i class="fa-solid fa-user-gear"></i>
+                </div>
+
+            </div>
+
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="profile-alert {{ category }}">
+                            <i class="fa-solid
+                                {% if category == 'success' %}
+                                    fa-circle-check
+                                {% else %}
+                                    fa-circle-exclamation
+                                {% endif %}">
+                            </i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+
+            <!-- PERSONAL INFORMATION -->
+            <div class="profile-settings-card">
+
+                <div class="profile-card-heading">
+
+                    <div class="profile-heading-icon">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+
+                    <div>
+                        <h2>Personal Information</h2>
+                        <p>Update your username and email address.</p>
+                    </div>
+
+                </div>
+
+
+                <form method="POST" action="{{ url_for('user_profile') }}">
+
+                    <div class="profile-form-grid">
+
+                        <div class="profile-form-group">
+
+                            <label for="username">Username</label>
+
+                            <div class="profile-input-wrapper">
+                                <i class="fa-regular fa-user"></i>
+
+                                <input
+                                    type="text"
+                                    id="username"
+                                    name="username"
+                                    value="{{ user.username }}"
+                                    placeholder="Enter your username"
+                                    required>
+                            </div>
+
+                        </div>
+
+
+                        <div class="profile-form-group">
+
+                            <label for="email">Email Address</label>
+
+                            <div class="profile-input-wrapper">
+                                <i class="fa-regular fa-envelope"></i>
+
+                                <input
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    value="{{ user.email }}"
+                                    placeholder="Enter your email"
+                                    required>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="profile-form-footer">
+
+                        <p>
+                            <i class="fa-solid fa-circle-info"></i>
+                            Your information is stored securely.
+                        </p>
+
+                        <button type="submit" class="profile-save-btn">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Save Changes
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <!-- PASSWORD SECTION -->
+            <div class="profile-settings-card">
+
+                <div class="profile-card-heading">
+
+                    <div class="profile-heading-icon password-icon">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+
+                    <div>
+                        <h2>Change Password</h2>
+                        <p>Update your password to protect your account.</p>
+                    </div>
+
+                </div>
+
+
+                <form method="POST" action="{{ url_for('user_profile') }}">
+
+                    <!-- Keep existing information when changing password -->
+                    <input type="hidden"
+                           name="username"
+                           value="{{ user.username }}">
+
+                    <input type="hidden"
+                           name="email"
+                           value="{{ user.email }}">
+
+                    <div class="profile-password-grid">
+
+                        <div class="profile-form-group">
+
+                            <label for="current_password">Current Password</label>
+
+                            <div class="profile-input-wrapper">
+                                <i class="fa-solid fa-lock"></i>
+
+                                <input
+                                    type="password"
+                                    id="current_password"
+                                    name="current_password"
+                                    placeholder="Enter current password"
+                                    autocomplete="current-password">
+                            </div>
+
+                        </div>
+
+
+                        <div class="profile-form-group">
+
+                            <label for="new_password">New Password</label>
+
+                            <div class="profile-input-wrapper">
+                                <i class="fa-solid fa-key"></i>
+
+                                <input
+                                    type="password"
+                                    id="new_password"
+                                    name="new_password"
+                                    placeholder="Enter new password"
+                                    autocomplete="new-password">
+                            </div>
+
+                        </div>
+
+
+                        <div class="profile-form-group">
+
+                            <label for="confirm_password">Confirm New Password</label>
+
+                            <div class="profile-input-wrapper">
+                                <i class="fa-solid fa-shield-halved"></i>
+
+                                <input
+                                    type="password"
+                                    id="confirm_password"
+                                    name="confirm_password"
+                                    placeholder="Confirm your new password"
+                                    autocomplete="new-password">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="profile-form-footer">
+
+                        <p>
+                            <i class="fa-solid fa-shield-halved"></i>
+                            Use at least 8 characters.
+                        </p>
+
+                        <button type="submit" class="profile-save-btn">
+                            <i class="fa-solid fa-key"></i>
+                            Update Password
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <!-- ACCOUNT STATUS -->
+            <div class="profile-account-status">
+
+                <div class="profile-status-icon">
+                    <i class="fa-solid fa-shield-heart"></i>
+                </div>
+
+                <div>
+                    <h3>Your account is active</h3>
+                    <p>Your HealthAI account is ready to use.</p>
+                </div>
+
+                <span class="profile-active-badge">
+                    <i class="fa-solid fa-circle"></i>
+                    Active
+                </span>
+
+            </div>
+
+
+           
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- LOGOUT MODAL -->
+<div class="logout-modal-overlay" id="logoutModal">
+
+    <div class="logout-modal">
+
+        <div class="logout-modal-icon">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </div>
+
+        <h2>Ready to leave?</h2>
+
+        <p>
+            Are you sure you want to logout from your HealthAI account?
+        </p>
+
+        <div class="logout-modal-actions">
+
+            <button class="logout-cancel-btn"
+                    onclick="closeLogoutModal()">
+                Cancel
+            </button>
+
+            <a href="{{ url_for('logout') }}"
+               class="logout-confirm-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Yes, Logout
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+    function openLogoutModal(event) {
+        event.preventDefault();
+        document.getElementById("logoutModal").classList.add("show");
+    }
+
+    function closeLogoutModal() {
+        document.getElementById("logoutModal").classList.remove("show");
+    }
+
+    document.getElementById("logoutModal").addEventListener("click", function(event) {
+        if (event.target === this) {
+            closeLogoutModal();
+        }
+    });
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            closeLogoutModal();
+        }
+    });
+</script>
+
+</body>
+</html>
