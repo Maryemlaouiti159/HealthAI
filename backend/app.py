@@ -4,6 +4,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from database import get_connection
 from ml_service import predict
 import traceback
+import json
 
 from datetime import date, timedelta
 
@@ -264,7 +265,7 @@ def user_profile():
             connection.close()
 
 
-# USER HISTORY
+
 
 # USER HISTORY
 @app.route("/user/history")
@@ -294,6 +295,7 @@ def user_history():
             result = prediction["result"] or ""
             details = {}
 
+            # LIVER DISEASE
             if prediction["disease"] == "Liver Disease":
 
                 for item in result.split(" | "):
@@ -302,7 +304,6 @@ def user_history():
                         continue
 
                     key, value = item.split(":", 1)
-
                     key = key.strip()
                     value = value.strip()
 
@@ -326,7 +327,75 @@ def user_history():
                     "binary", "Result unavailable"
                 )
 
+            # HEART DISEASE
+            elif prediction["disease"] == "Heart Disease":
+
+                for item in result.split(" | "):
+
+                    if ":" not in item:
+                        continue
+
+                    key, value = item.split(":", 1)
+                    key = key.strip()
+                    value = value.strip()
+
+                    if key == "Binary Classification":
+                        details["binary"] = value
+
+                    elif key == "Disease probability":
+                        details["probability"] = value
+
+                    elif key == "Multiclass Classification":
+                        details["level"] = value
+
+                    elif key == "Class probabilities":
+                        details["class_probabilities"] = value
+
+                    elif key == "Segmentation Group":
+                        details["group"] = value
+
+                prediction["summary"] = details
+                prediction["short_result"] = details.get(
+                    "binary", "Result unavailable"
+                )
+
+            # KIDNEY DISEASE
+            elif prediction["disease"] == "Kidney Disease":
+
+                try:
+                    kidney_data = json.loads(result)
+
+                    details["binary"] = kidney_data.get(
+                        "Binary Classification", "Result unavailable"
+                    )
+
+                    details["probability"] = kidney_data.get(
+                        "Disease Probability", "--"
+                    )
+
+                    details["level"] = kidney_data.get(
+                        "Multiclass Classification", "--"
+                    )
+
+                    details["class_probabilities"] = kidney_data.get(
+                        "Class Probabilities", {}
+                    )
+
+                    details["group"] = kidney_data.get(
+                        "Segmentation Group", "--"
+                    )
+
+                except (json.JSONDecodeError, TypeError):
+                    details["binary"] = "Result unavailable"
+
+                prediction["summary"] = details
+                prediction["short_result"] = details.get(
+                    "binary", "Result unavailable"
+                )
+
+            # OTHER DISEASES
             else:
+
                 prediction["summary"] = {"result": result}
                 prediction["short_result"] = result
 
@@ -359,7 +428,6 @@ def user_history():
 
         if connection:
             connection.close()
-
 
 
 
@@ -512,7 +580,174 @@ def liver_prediction():
         prediction=prediction
     )
 
+# ==========================================
+# HEART DISEASE PREDICTION
+# ==========================================
 
+@app.route("/user/predictions/heart", methods=["GET", "POST"])
+def heart_prediction():
+
+    if "user_id" not in session or session.get("role") != "user":
+        return redirect(url_for("login"))
+
+    prediction = None
+
+    if request.method == "POST":
+
+        connection = None
+        cursor = None
+
+        try:
+            print("\n========== HEART PREDICTION START ==========")
+
+            # STEP 1: Run all three ML models
+            print("STEP 1: Running ML models...")
+
+            prediction = predict("heart", request.form)
+
+            print("ML PREDICTION SUCCESS:")
+            print(prediction)
+
+            # STEP 2: Prepare results for database
+            print("STEP 2: Preparing database result...")
+
+            saved_result = (
+                f"Binary Classification: {prediction['binary_result']}"
+                f" | Disease probability: {prediction['binary_probability']}%"
+                f" | Multiclass Classification: {prediction['level_result']}"
+                f" | Class probabilities: {prediction['level_probabilities']}"
+                f" | Segmentation Group: {prediction['segmentation_group']}"
+            )
+
+            # STEP 3: Connect to MySQL
+            print("STEP 3: Connecting to MySQL...")
+
+            connection = get_connection()
+            cursor = connection.cursor()
+
+            # STEP 4: Save prediction
+            print("STEP 4: Saving prediction...")
+
+            cursor.execute("""
+                INSERT INTO predictions (user_id, disease, result)
+                VALUES (%s, %s, %s)
+            """, (
+                session["user_id"],
+                "Heart Disease",
+                saved_result
+            ))
+
+            connection.commit()
+
+            print("DATABASE SAVE SUCCESS!")
+            print("========== HEART PREDICTION END ==========\n")
+
+            flash(
+                "Heart Disease predictions completed successfully!",
+                "success"
+            )
+
+        except ValueError as e:
+
+            print("VALIDATION ERROR:", e)
+            prediction = None
+            flash(str(e), "error")
+
+        except Exception as e:
+
+            print("\n========== HEART PREDICTION ERROR ==========")
+            print("ERROR:", repr(e))
+            traceback.print_exc()
+            print("============================================\n")
+
+            if connection:
+                connection.rollback()
+
+            prediction = None
+
+            flash(
+                "An error occurred during prediction. Please try again.",
+                "error"
+            )
+
+        finally:
+
+            if cursor:
+                cursor.close()
+
+            if connection:
+                connection.close()
+
+    return render_template(
+        "heart_prediction.html",
+        prediction=prediction
+    )
+
+
+@app.route("/user/predictions/kidney", methods=["GET", "POST"])
+def kidney_prediction():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    prediction = None
+
+    if request.method == "POST":
+        conn = None
+        cursor = None
+
+        try:
+            # Appel du modèle Kidney
+            prediction = predict("kidney", request.form)
+
+            # Préparer les résultats à sauvegarder
+            saved_result = {
+                "Binary Classification": prediction.get("binary_result"),
+                "Disease Probability": prediction.get("binary_probability"),
+                "Multiclass Classification": prediction.get("level_result"),
+                "Class Probabilities": prediction.get("level_probabilities"),
+                "Segmentation Group": prediction.get("segmentation_group")
+            }
+
+            import json
+
+            conn = get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute("""
+                INSERT INTO predictions
+                (user_id, disease, result)
+                VALUES (%s, %s, %s)
+            """, (
+                session["user_id"],
+                "Kidney Disease",
+                json.dumps(saved_result)
+            ))
+
+            conn.commit()
+            flash("Kidney prediction completed successfully!", "success")
+
+        except ValueError as e:
+            flash(str(e), "danger")
+
+        except Exception as e:
+            if conn:
+                conn.rollback()
+
+            traceback.print_exc()
+            flash("An error occurred during Kidney prediction.", "danger")
+            prediction = None
+
+        finally:
+            if cursor:
+                cursor.close()
+            if conn:
+                conn.close()
+
+    return render_template(
+        "kidney_prediction.html",
+        prediction=prediction
+    )
 
 
 # ADMIN DASHBOARD
@@ -607,7 +842,7 @@ def admin_dashboard():
                 "name": "Heart Disease",
                 "icon": "fa-solid fa-heart-pulse",
                 "icon_class": "heart-model",
-                "status": "Planned"
+    "status": "Available"
             },
             {
                 "name": "Breast Cancer",

@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthAI | Heart Disease Prediction</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="liver-prediction-page">
+
+    <header class="liver-header">
+
+        <a href="{{ url_for('user_predictions') }}" class="liver-back">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Predictions
+        </a>
+
+        <div class="liver-logo">
+            <i class="fa-solid fa-heart-pulse"></i>
+            HealthAI
+        </div>
+
+        <a href="{{ url_for('user_dashboard') }}" class="liver-home">
+            <i class="fa-solid fa-house"></i>
+            Dashboard
+        </a>
+
+    </header>
+
+    <main class="liver-container">
+
+        <!-- INTRO -->
+        <section class="liver-intro">
+
+            <div class="liver-icon">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+
+            <h1>Heart Disease Prediction</h1>
+
+            <p>
+                Enter the required cardiovascular indicators
+                to obtain AI-based heart disease predictions.
+            </p>
+
+        </section>
+
+
+        <!-- FORM -->
+        <section class="liver-form-card">
+
+            <div class="liver-form-heading">
+                <h2>
+                    <i class="fa-solid fa-notes-medical"></i>
+                    Patient Information
+                </h2>
+
+                <p>Please complete all fields below.</p>
+            </div>
+
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="liver-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+
+            <form method="POST" action="{{ url_for('heart_prediction') }}">
+
+                <div class="liver-fields">
+
+                    <!-- AGE -->
+                    <div class="liver-field">
+                        <label for="age">Age (years)</label>
+
+                        <input type="number"
+                               id="age"
+                               name="age"
+                               min="1"
+                               max="120"
+                               value="{{ request.form.get('age', '') }}"
+                               placeholder="Example: 63"
+                               required>
+                    </div>
+
+
+                    <!-- SEX -->
+                    <div class="liver-field">
+                        <label for="sex">Sex</label>
+
+                        <select id="sex" name="sex" required>
+                            <option value="">Select sex</option>
+
+                            <option value="1"
+                                {% if request.form.get('sex') == '1' %}selected{% endif %}>
+                                Male
+                            </option>
+
+                            <option value="0"
+                                {% if request.form.get('sex') == '0' %}selected{% endif %}>
+                                Female
+                            </option>
+                        </select>
+                    </div>
+
+
+                    <!-- CHEST PAIN TYPE -->
+                    <div class="liver-field">
+                        <label for="cp">Chest Pain Type</label>
+
+                        <select id="cp" name="cp" required>
+                            <option value="">Select chest pain type</option>
+
+                            {% for value, label in [
+                                (1, 'Typical Angina'),
+                                (2, 'Atypical Angina'),
+                                (3, 'Non-anginal Pain'),
+                                (4, 'Asymptomatic')
+                            ] %}
+                                <option value="{{ value }}"
+                                    {% if request.form.get('cp') == value|string %}selected{% endif %}>
+                                    {{ value }} - {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+                    <!-- RESTING BLOOD PRESSURE -->
+                    <div class="liver-field">
+                        <label for="trestbps">
+                            Resting Blood Pressure (mm Hg)
+                        </label>
+
+                        <input type="number"
+                               id="trestbps"
+                               name="trestbps"
+                               min="50"
+                               max="300"
+                               value="{{ request.form.get('trestbps', '') }}"
+                               placeholder="Example: 145"
+                               required>
+                    </div>
+
+
+                    <!-- CHOLESTEROL -->
+                    <div class="liver-field">
+                        <label for="chol">
+                            Serum Cholesterol (mg/dl)
+                        </label>
+
+                        <input type="number"
+                               id="chol"
+                               name="chol"
+                               min="50"
+                               max="700"
+                               value="{{ request.form.get('chol', '') }}"
+                               placeholder="Example: 233"
+                               required>
+                    </div>
+
+
+                    <!-- FASTING BLOOD SUGAR -->
+                    <div class="liver-field">
+                        <label for="fbs">
+                            Fasting Blood Sugar
+                        </label>
+
+                        <select id="fbs" name="fbs" required>
+                            <option value="">Select value</option>
+
+                            <option value="1"
+                                {% if request.form.get('fbs') == '1' %}selected{% endif %}>
+                                Greater than 120 mg/dl
+                            </option>
+
+                            <option value="0"
+                                {% if request.form.get('fbs') == '0' %}selected{% endif %}>
+                                Less than or equal to 120 mg/dl
+                            </option>
+                        </select>
+                    </div>
+
+
+                    <!-- RESTING ECG -->
+                    <div class="liver-field">
+                        <label for="restecg">Resting ECG</label>
+
+                        <select id="restecg" name="restecg" required>
+                            <option value="">Select ECG result</option>
+
+                            <option value="0"
+                                {% if request.form.get('restecg') == '0' %}selected{% endif %}>
+                                0 - Normal
+                            </option>
+
+                            <option value="1"
+                                {% if request.form.get('restecg') == '1' %}selected{% endif %}>
+                                1 - ST-T Wave Abnormality
+                            </option>
+
+                            <option value="2"
+                                {% if request.form.get('restecg') == '2' %}selected{% endif %}>
+                                2 - Left Ventricular Hypertrophy
+                            </option>
+                        </select>
+                    </div>
+
+
+                    <!-- MAX HEART RATE -->
+                    <div class="liver-field">
+                        <label for="thalach">
+                            Maximum Heart Rate Achieved
+                        </label>
+
+                        <input type="number"
+                               id="thalach"
+                               name="thalach"
+                               min="40"
+                               max="250"
+                               value="{{ request.form.get('thalach', '') }}"
+                               placeholder="Example: 150"
+                               required>
+                    </div>
+
+
+                    <!-- EXERCISE ANGINA -->
+                    <div class="liver-field">
+                        <label for="exang">
+                            Exercise-Induced Angina
+                        </label>
+
+                        <select id="exang" name="exang" required>
+                            <option value="">Select value</option>
+
+                            <option value="1"
+                                {% if request.form.get('exang') == '1' %}selected{% endif %}>
+                                Yes
+                            </option>
+
+                            <option value="0"
+                                {% if request.form.get('exang') == '0' %}selected{% endif %}>
+                                No
+                            </option>
+                        </select>
+                    </div>
+
+
+                    <!-- OLDPEAK -->
+                    <div class="liver-field">
+                        <label for="oldpeak">
+                            ST Depression (Oldpeak)
+                        </label>
+
+                        <input type="number"
+                               id="oldpeak"
+                               name="oldpeak"
+                               min="-5"
+                               max="10"
+                               step="0.1"
+                               value="{{ request.form.get('oldpeak', '') }}"
+                               placeholder="Example: 2.3"
+                               required>
+                    </div>
+
+
+                    <!-- SLOPE -->
+                    <div class="liver-field">
+                        <label for="slope">Slope of Peak Exercise ST</label>
+
+                        <select id="slope" name="slope" required>
+                            <option value="">Select slope</option>
+
+                            <option value="1"
+                                {% if request.form.get('slope') == '1' %}selected{% endif %}>
+                                1 - Upsloping
+                            </option>
+
+                            <option value="2"
+                                {% if request.form.get('slope') == '2' %}selected{% endif %}>
+                                2 - Flat
+                            </option>
+
+                            <option value="3"
+                                {% if request.form.get('slope') == '3' %}selected{% endif %}>
+                                3 - Downsloping
+                            </option>
+                        </select>
+                    </div>
+
+
+                    <!-- CA -->
+                    <div class="liver-field">
+                        <label for="ca">
+                            Number of Major Vessels (CA)
+                        </label>
+
+                        <select id="ca" name="ca" required>
+                            <option value="">Select number</option>
+
+                            {% for value in range(4) %}
+                                <option value="{{ value }}"
+                                    {% if request.form.get('ca') == value|string %}selected{% endif %}>
+                                    {{ value }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+                    <!-- THAL -->
+                    <div class="liver-field">
+                        <label for="thal">Thalassemia (Thal)</label>
+
+                        <select id="thal" name="thal" required>
+                            <option value="">Select value</option>
+
+                            <option value="3"
+                                {% if request.form.get('thal') == '3' %}selected{% endif %}>
+                                3 - Normal
+                            </option>
+
+                            <option value="6"
+                                {% if request.form.get('thal') == '6' %}selected{% endif %}>
+                                6 - Fixed Defect
+                            </option>
+
+                            <option value="7"
+                                {% if request.form.get('thal') == '7' %}selected{% endif %}>
+                                7 - Reversible Defect
+                            </option>
+                        </select>
+                    </div>
+
+                </div>
+
+
+                <button type="submit" class="liver-submit-btn">
+                    <i class="fa-solid fa-brain"></i>
+                    Analyze with AI
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- RESULTS -->
+        {% if prediction %}
+
+        <section class="liver-result-card">
+
+            <div class="liver-result-icon">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+
+            <h2>Heart Disease Prediction Results</h2>
+
+
+            <!-- BINARY -->
+            <h3>1. Binary Classification</h3>
+
+            <p class="liver-result-value">
+                {{ prediction.binary_result }}
+            </p>
+
+            {% if prediction.binary_probability is not none %}
+                <p class="liver-probability">
+                    Model probability for class 1:
+                    <strong>{{ prediction.binary_probability }}%</strong>
+                </p>
+            {% endif %}
+
+
+            <!-- MULTICLASS -->
+            <h3>2. Multiclass Classification</h3>
+
+            <p class="liver-result-value">
+                {{ prediction.level_result }}
+            </p>
+
+            {% if prediction.level_probabilities %}
+
+                <p class="liver-probability">
+                    Class probabilities:
+                </p>
+
+                {% for class_name, probability in prediction.level_probabilities.items() %}
+
+                    <p class="liver-probability">
+                        {{ class_name }}:
+                        <strong>{{ probability }}%</strong>
+                    </p>
+
+                {% endfor %}
+
+            {% endif %}
+
+
+            <!-- SEGMENTATION -->
+            <h3>3. K-Means Segmentation</h3>
+
+            <p class="liver-result-value">
+                Group {{ prediction.segmentation_group }}
+            </p>
+
+            <p class="liver-probability">
+                The patient has been assigned to Group
+                <strong>{{ prediction.segmentation_group }}</strong>
+                by the K-Means clustering model.
+            </p>
+
+
+            <p class="liver-result-note">
+                These are experimental AI model predictions, not medical diagnoses.
+                Please consult a qualified healthcare professional.
+            </p>
+
+
+            <a href="{{ url_for('user_history') }}" class="liver-history-btn">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                View My History
+            </a>
+
+        </section>
+
+        {% endif %}
+
+
+        <p class="liver-disclaimer">
+            <i class="fa-solid fa-shield-halved"></i>
+
+            Your information is used for this educational prediction only.
+            HealthAI does not replace professional medical advice.
+        </p>
+
+    </main>
+
+</body>
+</html>

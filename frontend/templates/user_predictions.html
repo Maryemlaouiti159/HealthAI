@@ -159,10 +159,35 @@
 
                     <p>{{ disease.description }}</p>
 
-                    <a href="{{ url_for('liver_prediction') }}" class="prediction-start-btn">
-                        Start Prediction
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </a>
+                   {% if disease.name == "Liver Disease" %}
+
+    <a href="{{ url_for('liver_prediction') }}" class="prediction-start-btn">
+        Start Prediction
+        <i class="fa-solid fa-arrow-right"></i>
+    </a>
+
+{% elif disease.name == "Heart Disease" %}
+
+    <a href="{{ url_for('heart_prediction') }}" class="prediction-start-btn">
+        Start Prediction
+        <i class="fa-solid fa-arrow-right"></i>
+    </a>
+
+{% elif disease.name == "Kidney Disease" %}
+
+    <a href="{{ url_for('kidney_prediction') }}" class="prediction-start-btn">
+        Start Prediction
+        <i class="fa-solid fa-arrow-right"></i>
+    </a>
+
+{% else %}
+
+    <a href="#" class="prediction-start-btn">
+        Coming Soon
+        <i class="fa-solid fa-clock"></i>
+    </a>
+
+{% endif %}
 
                 </article>
 

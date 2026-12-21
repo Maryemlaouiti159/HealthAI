@@ -424,7 +424,7 @@
 
          data-disease="{{ prediction.disease }}"
 
-         data-result="{{ prediction.result }}"
+         data-result="{{ prediction.result|e }}"
 
          data-date="{{ prediction.created_at.strftime('%d/%m/%Y') if prediction.created_at else '--' }}"
 
@@ -500,6 +500,7 @@ function openPredictionModal(id) {
     // Clear previous details
     content.replaceChildren();
 
+
     // Function to safely create a detail row
     function addDetail(title, value) {
 
@@ -519,6 +520,9 @@ function openPredictionModal(id) {
     }
 
 
+    // ==============================
+    // LIVER DISEASE
+    // ==============================
     if (prediction.dataset.disease === "Liver Disease") {
 
         const parts = result.split(" | ");
@@ -531,49 +535,164 @@ function openPredictionModal(id) {
             "Segmentation Group": "K-Means Segmentation"
         };
 
-    parts.forEach(part => {
+        parts.forEach(part => {
 
-    const separator = part.indexOf(":");
+            const separator = part.indexOf(":");
 
-    if (separator === -1) return;
+            if (separator === -1) return;
 
-    const key = part.substring(0, separator).trim();
+            const key = part.substring(0, separator).trim();
+            const value = part.substring(separator + 1).trim();
 
-    const value = part.substring(separator + 1).trim();
+            addDetail(labels[key] || key, value);
 
-    addDetail(labels[key] || key, value);
 
-    // SEGMENTATION EXPLANATION
-   // SEGMENTATION EXPLANATION
-if (key.toLowerCase().includes("segmentation")) {
+            // Liver segmentation explanation
+            if (key === "Segmentation Group") {
 
-    const groupNumber = value.match(/[01]/);
+                const groupNumber = value.match(/[01]/);
 
-    if (groupNumber && groupNumber[0] === "0") {
+                if (groupNumber && groupNumber[0] === "0") {
+
+                    addDetail(
+                        "Cluster 0 - Higher Liver Markers",
+                        "This group generally presents higher liver enzyme (Alkphos, Sgpt, Sgot) and bilirubin levels. In the training dataset, 83% of this cluster had a disease label."
+                    );
+
+                } else if (groupNumber && groupNumber[0] === "1") {
+
+                    addDetail(
+                        "Cluster 1 - Lower Liver Markers",
+                        "This group generally presents lower liver enzyme (Alkphos, Sgpt, Sgot) and bilirubin levels. In the training dataset, 25.5% of this cluster had a disease label."
+                    );
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // ==============================
+    // HEART DISEASE
+    // ==============================
+    else if (prediction.dataset.disease === "Heart Disease") {
+
+        const parts = result.split(" | ");
+
+        const labels = {
+            "Binary Classification": "Binary Classification",
+            "Disease probability": "Probability of Class 1",
+            "Multiclass Classification": "Multiclass Classification",
+            "Class probabilities": "Class Probabilities",
+            "Segmentation Group": "K-Means Segmentation"
+        };
+
+        parts.forEach(part => {
+
+            const separator = part.indexOf(":");
+
+            if (separator === -1) return;
+
+            const key = part.substring(0, separator).trim();
+            const value = part.substring(separator + 1).trim();
+
+            addDetail(labels[key] || key, value);
+
+
+            // Heart segmentation explanation
+            if (key === "Segmentation Group") {
+
+                addDetail(
+                    "K-Means Cluster",
+                    "Cluster " + value
+                );
+
+                addDetail(
+                    "Segmentation Explanation",
+                    "K-Means groups records according to similarities in their input characteristics. The cluster represents a data group, not a disease stage, diagnosis, or clinical risk level."
+                );
+
+            }
+
+        });
+
+    }
+
+
+   // ==============================
+// KIDNEY DISEASE
+// ==============================
+else if (prediction.dataset.disease === "Kidney Disease") {
+
+    try {
+
+        const kidney = JSON.parse(result);
 
         addDetail(
-            "Cluster 0 - Higher Liver Markers",
-            "This group generally presents higher liver enzyme (Alkphos, Sgpt, Sgot) and bilirubin levels. In the training dataset, 83% of this cluster had a disease label."
+            "Binary Classification",
+            kidney["Binary Classification"] || "--"
         );
-
-    } else if (groupNumber && groupNumber[0] === "1") {
 
         addDetail(
-            "Cluster 1 - Lower Liver Markers",
-            "This group generally presents lower liver enzyme (Alkphos, Sgpt, Sgot) and bilirubin levels. In the training dataset, 25.5% of this cluster had a disease label."
+            "Probability of Class 1",
+            kidney["Disease Probability"] != null
+                ? kidney["Disease Probability"] + "%"
+                : "--"
         );
+
+        addDetail(
+            "Multiclass Classification",
+            kidney["Multiclass Classification"] || "--"
+        );
+
+        // Class probabilities
+        const probabilities = kidney["Class Probabilities"];
+
+        if (probabilities && Object.keys(probabilities).length > 0) {
+
+            const formattedProbabilities = Object.entries(probabilities)
+                .map(([stage, probability]) =>
+                    stage + ": " + probability + "%"
+                )
+                .join(" | ");
+
+            addDetail(
+                "Class Probabilities",
+                formattedProbabilities
+            );
+
+        }
+
+        addDetail(
+            "K-Means Segmentation",
+            "Group " + kidney["Segmentation Group"]
+        );
+
+        addDetail(
+            "Segmentation Explanation",
+            "K-Means assigns the patient data to a statistical group based on similarities in the input characteristics. This group does not represent a CKD stage or a medical diagnosis."
+        );
+
+    } catch (error) {
+
+        addDetail("Prediction Result", result);
 
     }
 
 }
 
-});
 
-    } else {
+// ==============================
+// OTHER DISEASES
+// ==============================
+else {
 
-        addDetail("Prediction Result", result);
+    addDetail("Prediction Result", result);
 
-    }
+}
 
 
     // Date and time
@@ -581,6 +700,7 @@ if (key.toLowerCase().includes("segmentation")) {
     addDetail("Time", prediction.dataset.time);
 
 
+    // Show modal
     document.getElementById("predictionModal").classList.add("show");
 
 }

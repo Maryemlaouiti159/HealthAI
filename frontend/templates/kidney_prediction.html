@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthAI | Kidney Disease Prediction</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="liver-prediction-page">
+
+<header class="liver-header">
+
+    <a href="{{ url_for('user_predictions') }}" class="liver-back">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Predictions
+    </a>
+
+    <div class="liver-logo">
+        <i class="fa-solid fa-kidneys"></i>
+        HealthAI
+    </div>
+
+    <a href="{{ url_for('user_dashboard') }}" class="liver-home">
+        <i class="fa-solid fa-house"></i>
+        Dashboard
+    </a>
+
+</header>
+
+<main class="liver-container">
+
+    <section class="liver-intro">
+
+        <div class="liver-icon">
+            <i class="fa-solid fa-kidneys"></i>
+        </div>
+
+        <h1>Kidney Disease Prediction</h1>
+
+        <p>
+            Enter the required medical indicators to obtain
+            AI-based kidney disease predictions.
+        </p>
+
+    </section>
+
+    <section class="liver-form-card">
+
+        <div class="liver-form-heading">
+            <h2>
+                <i class="fa-solid fa-notes-medical"></i>
+                Patient Information
+            </h2>
+
+            <p>Please complete all fields below.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="liver-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST"
+              action="{{ url_for('kidney_prediction') }}">
+
+            <div class="liver-fields">
+
+                <!-- NUMERIC FEATURES -->
+
+                {% for name, label, placeholder in [
+                    ('age', 'Age (years)', 'Example: 48'),
+                    ('bp', 'Blood Pressure (mm Hg)', 'Example: 80'),
+                    ('sg', 'Specific Gravity', 'Example: 1.020'),
+                    ('al', 'Albumin', 'Example: 1'),
+                    ('su', 'Sugar', 'Example: 0'),
+                    ('bgr', 'Blood Glucose Random (mg/dL)', 'Example: 121'),
+                    ('bu', 'Blood Urea (mg/dL)', 'Example: 36'),
+                    ('sc', 'Serum Creatinine (mg/dL)', 'Example: 1.2'),
+                    ('sod', 'Sodium (mEq/L)', 'Example: 135'),
+                    ('pot', 'Potassium (mEq/L)', 'Example: 4.5'),
+                    ('hemo', 'Hemoglobin (g/dL)', 'Example: 15.4'),
+                    ('pcv', 'Packed Cell Volume', 'Example: 44'),
+                    ('wc', 'White Blood Cell Count', 'Example: 7800'),
+                    ('rc', 'Red Blood Cell Count', 'Example: 5.2')
+                ] %}
+
+                <div class="liver-field">
+                    <label for="{{ name }}">{{ label }}</label>
+
+                    <input type="number"
+                           step="any"
+                           id="{{ name }}"
+                           name="{{ name }}"
+                           value="{{ request.form.get(name, '') }}"
+                           placeholder="{{ placeholder }}"
+                           required>
+                </div>
+
+                {% endfor %}
+
+                <!-- CATEGORICAL FEATURES -->
+
+                <div class="liver-field">
+                    <label for="rbc">Red Blood Cells (RBC)</label>
+                    <select id="rbc" name="rbc" required>
+                        <option value="">Select value</option>
+                        <option value="normal" {% if request.form.get('rbc') == 'normal' %}selected{% endif %}>Normal</option>
+                        <option value="abnormal" {% if request.form.get('rbc') == 'abnormal' %}selected{% endif %}>Abnormal</option>
+                    </select>
+                </div>
+
+                <div class="liver-field">
+                    <label for="pc">Pus Cell (PC)</label>
+                    <select id="pc" name="pc" required>
+                        <option value="">Select value</option>
+                        <option value="normal" {% if request.form.get('pc') == 'normal' %}selected{% endif %}>Normal</option>
+                        <option value="abnormal" {% if request.form.get('pc') == 'abnormal' %}selected{% endif %}>Abnormal</option>
+                    </select>
+                </div>
+
+                <div class="liver-field">
+                    <label for="pcc">Pus Cell Clumps (PCC)</label>
+                    <select id="pcc" name="pcc" required>
+                        <option value="">Select value</option>
+                        <option value="present" {% if request.form.get('pcc') == 'present' %}selected{% endif %}>Present</option>
+                        <option value="notpresent" {% if request.form.get('pcc') == 'notpresent' %}selected{% endif %}>Not Present</option>
+                    </select>
+                </div>
+
+                <div class="liver-field">
+                    <label for="ba">Bacteria (BA)</label>
+                    <select id="ba" name="ba" required>
+                        <option value="">Select value</option>
+                        <option value="present" {% if request.form.get('ba') == 'present' %}selected{% endif %}>Present</option>
+                        <option value="notpresent" {% if request.form.get('ba') == 'notpresent' %}selected{% endif %}>Not Present</option>
+                    </select>
+                </div>
+
+                <div class="liver-field">
+                    <label for="htn">Hypertension (HTN)</label>
+                    <select id="htn" name="htn" required>
+                        <option value="">Select value</option>
+                        <option value="yes" {% if request.form.get('htn') == 'yes' %}selected{% endif %}>Yes</option>
+                        <option value="no" {% if request.form.get('htn') == 'no' %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+
+                <div class="liver-field">
+                    <label for="dm">Diabetes Mellitus (DM)</label>
+                    <select id="dm" name="dm" required>
+                        <option value="">Select value</option>
+                        <option value="yes" {% if request.form.get('dm') == 'yes' %}selected{% endif %}>Yes</option>
+                        <option value="no" {% if request.form.get('dm') == 'no' %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+
+                <div class="liver-field">
+                    <label for="cad">Coronary Artery Disease (CAD)</label>
+                    <select id="cad" name="cad" required>
+                        <option value="">Select value</option>
+                        <option value="yes" {% if request.form.get('cad') == 'yes' %}selected{% endif %}>Yes</option>
+                        <option value="no" {% if request.form.get('cad') == 'no' %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+
+                <div class="liver-field">
+                    <label for="appet">Appetite</label>
+                    <select id="appet" name="appet" required>
+                        <option value="">Select value</option>
+                        <option value="good" {% if request.form.get('appet') == 'good' %}selected{% endif %}>Good</option>
+                        <option value="poor" {% if request.form.get('appet') == 'poor' %}selected{% endif %}>Poor</option>
+                    </select>
+                </div>
+
+                <div class="liver-field">
+                    <label for="pe">Pedal Edema (PE)</label>
+                    <select id="pe" name="pe" required>
+                        <option value="">Select value</option>
+                        <option value="yes" {% if request.form.get('pe') == 'yes' %}selected{% endif %}>Yes</option>
+                        <option value="no" {% if request.form.get('pe') == 'no' %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+
+                <div class="liver-field">
+                    <label for="ane">Anemia (ANE)</label>
+                    <select id="ane" name="ane" required>
+                        <option value="">Select value</option>
+                        <option value="yes" {% if request.form.get('ane') == 'yes' %}selected{% endif %}>Yes</option>
+                        <option value="no" {% if request.form.get('ane') == 'no' %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" class="liver-submit-btn">
+                <i class="fa-solid fa-brain"></i>
+                Analyze with AI
+            </button>
+
+        </form>
+
+    </section>
+
+    {% if prediction %}
+
+    <section class="liver-result-card">
+
+        <div class="liver-result-icon">
+            <i class="fa-solid fa-chart-line"></i>
+        </div>
+
+        <h2>Kidney Disease Prediction Results</h2>
+
+        <h3>1. Binary Classification</h3>
+
+        <p class="liver-result-value">
+            {{ prediction.binary_result }}
+        </p>
+
+        {% if prediction.binary_probability is not none %}
+            <p class="liver-probability">
+                Model probability for class 1:
+                <strong>{{ prediction.binary_probability }}%</strong>
+            </p>
+        {% endif %}
+
+        <h3>2. Multiclass Classification</h3>
+
+        <p class="liver-result-value">
+            {{ prediction.level_result }}
+        </p>
+
+        {% if prediction.level_probabilities %}
+
+            <p class="liver-probability">Class probabilities:</p>
+
+            {% for class_name, probability in prediction.level_probabilities.items() %}
+                <p class="liver-probability">
+                    {{ class_name }}:
+                    <strong>{{ probability }}%</strong>
+                </p>
+            {% endfor %}
+
+        {% endif %}
+
+        <h3>3. K-Means Segmentation</h3>
+
+        <p class="liver-result-value">
+            Group {{ prediction.segmentation_group }}
+        </p>
+
+        <p class="liver-probability">
+            The patient has been assigned to Group
+            <strong>{{ prediction.segmentation_group }}</strong>
+            by the K-Means clustering model.
+        </p>
+
+        <p class="liver-result-note">
+            These are experimental AI model predictions, not medical diagnoses.
+            Please consult a qualified healthcare professional.
+        </p>
+
+        <a href="{{ url_for('user_history') }}" class="liver-history-btn">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            View My History
+        </a>
+
+    </section>
+
+    {% endif %}
+
+    <p class="liver-disclaimer">
+        <i class="fa-solid fa-shield-halved"></i>
+        Your information is used for this educational prediction only.
+        HealthAI does not replace professional medical advice.
+    </p>
+
+</main>
+
+</body>
+</html>

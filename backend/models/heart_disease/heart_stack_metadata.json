@@ -1,0 +1,19 @@
+{
+    "classes": [
+        0,
+        1
+    ],
+    "stack_method": [
+        "predict_proba",
+        "predict_proba",
+        "predict_proba",
+        "predict_proba"
+    ],
+    "n_feature_outs": [
+        1,
+        1,
+        1,
+        1
+    ],
+    "n_features_in": 22
+}
